@@ -81,6 +81,11 @@ Yes, Content Forge is fully translation ready and includes a .pot file for trans
 4. Bulk content management tools
 
 == Changelog ==
+= 1.0.1 2025-11-29 =
+* Added taxonomy generation feature with support for custom taxonomies
+* Improved admin interface styling and user experience
+* Code optimizations and performance improvements
+
 
 = 1.0.0 =
 * Initial release
@@ -93,14 +98,7 @@ Yes, Content Forge is fully translation ready and includes a .pot file for trans
 * Clean admin interface
 * Translation support
 
-== Upgrade Notice ==
-
-= 1.0.0 =
-Initial release of Content Forge. Start generating realistic dummy content for your WordPress development and testing needs.
-
 == Developer Notes ==
-
-Content Forge uses the Faker PHP library to generate realistic fake data. The plugin follows WordPress coding standards and best practices.
 
 For developers looking to extend Content Forge:
 * All classes use PSR-4 autoloading

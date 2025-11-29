@@ -566,26 +566,6 @@ video {
   --tw-ring-color: rgb(98 116 142 / var(--tw-ring-opacity, 1));
   --tw-ring-offset-width: 2px;
 }
-.cforge-btn-danger {
-  --tw-bg-opacity: 1;
-  background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1));
-  --tw-text-opacity: 1;
-  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
-}
-.cforge-btn-danger:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(185 28 28 / var(--tw-bg-opacity, 1));
-}
-.cforge-btn-danger:focus {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
-  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(239 68 68 / var(--tw-ring-opacity, 1));
-  --tw-ring-offset-width: 2px;
-}
 .cforge-sr-only {
   position: absolute;
   width: 1px;
@@ -600,6 +580,14 @@ video {
 .cforge-relative {
   position: relative;
 }
+.-cforge-mx-4 {
+  margin-left: -1rem;
+  margin-right: -1rem;
+}
+.-cforge-my-2 {
+  margin-top: -0.5rem;
+  margin-bottom: -0.5rem;
+}
 .cforge-mb-1 {
   margin-bottom: 0.25rem;
 }
@@ -609,14 +597,11 @@ video {
 .cforge-mb-6 {
   margin-bottom: 1.5rem;
 }
-.cforge-mb-8 {
-  margin-bottom: 2rem;
-}
 .cforge-mr-2 {
   margin-right: 0.5rem;
 }
-.cforge-mr-4 {
-  margin-right: 1rem;
+.cforge-mt-2 {
+  margin-top: 0.5rem;
 }
 .cforge-mt-4 {
   margin-top: 1rem;
@@ -630,8 +615,14 @@ video {
 .cforge-block {
   display: block;
 }
+.cforge-inline-block {
+  display: inline-block;
+}
 .cforge-flex {
   display: flex;
+}
+.cforge-flow-root {
+  display: flow-root;
 }
 .cforge-h-4 {
   height: 1rem;
@@ -666,9 +657,6 @@ video {
 .cforge-flex-1 {
   flex: 1 1 0%;
 }
-.cforge-table-auto {
-  table-layout: auto;
-}
 .cforge-cursor-pointer {
   cursor: pointer;
 }
@@ -687,12 +675,31 @@ video {
 .cforge-gap-4 {
   gap: 1rem;
 }
+.cforge-divide-y > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-y-reverse: 0;
+  border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+}
+.cforge-divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-opacity: 1;
+  border-color: rgb(229 231 235 / var(--tw-divide-opacity, 1));
+}
+.cforge-divide-gray-300 > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-opacity: 1;
+  border-color: rgb(209 213 219 / var(--tw-divide-opacity, 1));
+}
+.cforge-overflow-hidden {
+  overflow: hidden;
+}
 .cforge-overflow-x-auto {
   overflow-x: auto;
 }
 .cforge-truncate {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cforge-whitespace-nowrap {
   white-space: nowrap;
 }
 .cforge-rounded {
@@ -704,18 +711,14 @@ video {
 .cforge-rounded-lg {
   border-radius: 0.5rem;
 }
+.cforge-rounded-md {
+  border-radius: 0.375rem;
+}
 .cforge-border {
   border-width: 1px;
 }
 .cforge-border-2 {
   border-width: 2px;
-}
-.cforge-border-t {
-  border-top-width: 1px;
-}
-.cforge-border-gray-200 {
-  --tw-border-opacity: 1;
-  border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
 }
 .cforge-border-gray-300 {
   --tw-border-opacity: 1;
@@ -749,6 +752,10 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(34 197 94 / var(--tw-bg-opacity, 1));
 }
+.cforge-bg-indigo-600 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(79 70 229 / var(--tw-bg-opacity, 1));
+}
 .cforge-bg-primary {
   --tw-bg-opacity: 1;
   background-color: rgb(98 116 142 / var(--tw-bg-opacity, 1));
@@ -756,6 +763,10 @@ video {
 .cforge-bg-red-500 {
   --tw-bg-opacity: 1;
   background-color: rgb(239 68 68 / var(--tw-bg-opacity, 1));
+}
+.cforge-bg-red-600 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1));
 }
 .cforge-bg-success {
   --tw-bg-opacity: 1;
@@ -795,6 +806,10 @@ video {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
 }
+.cforge-px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
 .cforge-px-4 {
   padding-left: 1rem;
   padding-right: 1rem;
@@ -807,11 +822,45 @@ video {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
 }
+.cforge-py-3\.5 {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}
+.cforge-py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+.cforge-py-8 {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+.cforge-pl-3 {
+  padding-left: 0.75rem;
+}
+.cforge-pl-4 {
+  padding-left: 1rem;
+}
+.cforge-pr-3 {
+  padding-right: 0.75rem;
+}
+.cforge-pr-4 {
+  padding-right: 1rem;
+}
 .cforge-text-left {
   text-align: left;
 }
 .cforge-text-center {
   text-align: center;
+}
+.cforge-text-right {
+  text-align: right;
+}
+.cforge-align-middle {
+  vertical-align: middle;
+}
+.cforge-text-base {
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 .cforge-text-sm {
   font-size: 0.875rem;
@@ -842,6 +891,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(239 68 68 / var(--tw-text-opacity, 1));
 }
+.cforge-text-gray-400 {
+  --tw-text-opacity: 1;
+  color: rgb(156 163 175 / var(--tw-text-opacity, 1));
+}
 .cforge-text-gray-500 {
   --tw-text-opacity: 1;
   color: rgb(107 114 128 / var(--tw-text-opacity, 1));
@@ -857,6 +910,10 @@ video {
 .cforge-text-green-700 {
   --tw-text-opacity: 1;
   color: rgb(21 128 61 / var(--tw-text-opacity, 1));
+}
+.cforge-text-indigo-600 {
+  --tw-text-opacity: 1;
+  color: rgb(79 70 229 / var(--tw-text-opacity, 1));
 }
 .cforge-text-primary {
   --tw-text-opacity: 1;
@@ -895,6 +952,15 @@ video {
   --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
+.cforge-outline {
+  outline-style: solid;
+}
+.cforge-outline-1 {
+  outline-width: 1px;
+}
+.cforge-outline-black\/5 {
+  outline-color: rgb(0 0 0 / 0.05);
+}
 .cforge-outline-red-500 {
   outline-color: #ef4444;
 }
@@ -911,6 +977,10 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(209 213 219 / var(--tw-bg-opacity, 1));
 }
+.hover\:cforge-bg-indigo-500:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(99 102 241 / var(--tw-bg-opacity, 1));
+}
 .hover\:cforge-bg-primaryHover:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(69 85 108 / var(--tw-bg-opacity, 1));
@@ -919,22 +989,104 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));
 }
-.hover\:cforge-bg-tertiary:hover {
+.hover\:cforge-bg-red-500:hover {
   --tw-bg-opacity: 1;
-  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  background-color: rgb(239 68 68 / var(--tw-bg-opacity, 1));
 }
-.hover\:cforge-text-error:hover {
+.hover\:cforge-text-blue-900:hover {
   --tw-text-opacity: 1;
-  color: rgb(239 68 68 / var(--tw-text-opacity, 1));
+  color: rgb(30 58 138 / var(--tw-text-opacity, 1));
+}
+.hover\:cforge-text-indigo-900:hover {
+  --tw-text-opacity: 1;
+  color: rgb(49 46 129 / var(--tw-text-opacity, 1));
 }
 .hover\:cforge-text-red-800:hover {
   --tw-text-opacity: 1;
   color: rgb(153 27 27 / var(--tw-text-opacity, 1));
 }
-.hover\:cforge-underline:hover {
-  text-decoration-line: underline;
-}
 .focus\:cforge-outline-none:focus {
   outline: 2px solid transparent;
   outline-offset: 2px;
+}
+.focus-visible\:cforge-outline:focus-visible {
+  outline-style: solid;
+}
+.focus-visible\:cforge-outline-2:focus-visible {
+  outline-width: 2px;
+}
+.focus-visible\:cforge-outline-offset-2:focus-visible {
+  outline-offset: 2px;
+}
+.focus-visible\:cforge-outline-indigo-600:focus-visible {
+  outline-color: #4f46e5;
+}
+.focus-visible\:cforge-outline-red-600:focus-visible {
+  outline-color: #dc2626;
+}
+.disabled\:cforge-cursor-not-allowed:disabled {
+  cursor: not-allowed;
+}
+.disabled\:cforge-opacity-50:disabled {
+  opacity: 0.5;
+}
+@media (min-width: 640px) {
+
+  .sm\:-cforge-mx-6 {
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
+  }
+
+  .sm\:cforge-ml-16 {
+    margin-left: 4rem;
+  }
+
+  .sm\:cforge-mt-0 {
+    margin-top: 0px;
+  }
+
+  .sm\:cforge-flex {
+    display: flex;
+  }
+
+  .sm\:cforge-flex-auto {
+    flex: 1 1 auto;
+  }
+
+  .sm\:cforge-flex-none {
+    flex: none;
+  }
+
+  .sm\:cforge-items-center {
+    align-items: center;
+  }
+
+  .sm\:cforge-rounded-lg {
+    border-radius: 0.5rem;
+  }
+
+  .sm\:cforge-px-6 {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .sm\:cforge-pl-6 {
+    padding-left: 1.5rem;
+  }
+
+  .sm\:cforge-pr-6 {
+    padding-right: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+
+  .lg\:-cforge-mx-8 {
+    margin-left: -2rem;
+    margin-right: -2rem;
+  }
+
+  .lg\:cforge-px-8 {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
 }
