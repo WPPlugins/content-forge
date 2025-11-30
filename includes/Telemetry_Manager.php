@@ -58,7 +58,7 @@ class Telemetry_Manager
 		TelemetryConfig::setVersion( CFORGE_VERSION );
 
 		// Set server base URL for telemetry.
-		$server_url = apply_filters( 'cforge_telemetry_server_url', 'http://feedio.sapayth.com/api/' );
+		$server_url = apply_filters( 'cforge_telemetry_server_url', 'https://feedio.sapayth.com/api/' );
 		if ( !empty( $server_url ) )
 		{
 			TelemetryConfig::setServerBaseUrl( $server_url );
@@ -71,7 +71,7 @@ class Telemetry_Manager
 			TelemetryConfig::setTermsUrl( $terms_url );
 		}
 
-		$policy_url = apply_filters( 'cforge_telemetry_policy_url', '' );
+		$policy_url = apply_filters( 'cforge_telemetry_policy_url', 'https://feedio.sapayth.com/policy' );
 		if ( !empty( $policy_url ) )
 		{
 			TelemetryConfig::setPolicyUrl( $policy_url );
@@ -91,6 +91,12 @@ class Telemetry_Manager
 
 		// Initialize deactivation feedback survey.
 		Telemetry::feedback()->init();
+
+		// Override the admin notice view to customize the "Data We Collect" link
+		// Remove the default admin notice and add our custom one
+		// Use admin_init hook with later priority to ensure telemetry is initialized first
+		add_action( 'admin_init', [ __CLASS__, 'remove_default_telemetry_notice' ], 20 );
+		add_action( 'admin_notices', [ __CLASS__, 'custom_telemetry_notice' ], 10 );
 	}
 
 	/**
@@ -252,6 +258,92 @@ class Telemetry_Manager
 			return Telemetry::report()->isTrackingAllowed();
 		}
 		return false;
+	}
+
+	/**
+	 * Remove the default wp-telemetry admin notice.
+	 *
+	 * This is called on admin_init with priority 20 to ensure the telemetry
+	 * library has already added its admin_notices action.
+	 *
+	 * @return void
+	 */
+	public static function remove_default_telemetry_notice()
+	{
+		if ( class_exists( 'BitApps\\WPTelemetry\\Telemetry\\Telemetry' ) )
+		{
+			remove_action( 'admin_notices', [ Telemetry::report(), 'adminNotice' ] );
+		}
+	}
+
+	/**
+	 * Custom telemetry admin notice with "Data We Collect" link.
+	 *
+	 * This overrides the default wp-telemetry notice to replace the "Privacy Policy"
+	 * link with a "Data We Collect" link that points to the policy page.
+	 * No popup functionality is included - it's a direct link.
+	 *
+	 * @return void
+	 */
+	public static function custom_telemetry_notice()
+	{
+		// Only show if tracking notice hasn't been dismissed and tracking is not allowed
+		if ( !current_user_can( 'manage_options' ) )
+		{
+			return;
+		}
+
+		// Check if notice should be shown (same logic as wp-telemetry)
+		$notice_dismissed = get_option( TelemetryConfig::getPrefix() . 'tracking_notice_dismissed' );
+		$tracking_allowed  = get_option( TelemetryConfig::getPrefix() . 'allow_tracking' );
+
+		if ( $notice_dismissed || $tracking_allowed )
+		{
+			return;
+		}
+
+		$policy_url = apply_filters( 'cforge_telemetry_policy_url', 'https://feedio.sapayth.com/policy' );
+		$terms_url  = apply_filters( 'cforge_telemetry_terms_url', '' );
+		$opt_in_url = wp_nonce_url( add_query_arg( TelemetryConfig::getPrefix() . 'tracking_opt_in', 'true' ), '_wpnonce' );
+		$opt_out_url = wp_nonce_url( add_query_arg( TelemetryConfig::getPrefix() . 'tracking_opt_out', 'true' ), '_wpnonce' );
+
+		$description = sprintf(
+			// Translators: The user name and the plugin name.
+			esc_html__(
+				'Hi, %1$s! This is an invitation to help our %2$s community.
+				If you opt-in, some data about your usage of %2$s will be shared with our teams (so they can work their butts off to improve).
+				We will also share some helpful info on WordPress, and our products from time to time.
+				And if you skip this, that\'s okay! Plugin still work just fine.',
+				'content-forge'
+			),
+			wp_get_current_user()->display_name,
+			TelemetryConfig::getTitle()
+		);
+		?>
+		<div class="updated" style="border: 1px solid #c3c4c7; padding: 15px">
+			<h1 style="padding: 0;"><?php echo esc_html( sprintf( __( 'We hope you love %s.', 'content-forge' ), TelemetryConfig::getTitle() ) ); ?></h1>
+
+			<p style="margin-bottom: 15px;">
+				<?php echo esc_html( $description ); ?>
+			</p>
+
+			<div style="display: flex; justify-content: space-between;">
+				<div>
+					<a href="<?php echo esc_url( $opt_in_url ); ?>" class="button-primary button-large"><?php esc_html_e( 'Allow & Continue', 'content-forge' ); ?></a> &nbsp;
+					<a href="<?php echo esc_url( $opt_out_url ); ?>" class="button-secondary button-large" style="border-color: transparent"><?php esc_html_e( 'Skip', 'content-forge' ); ?></a>
+				</div>
+				<div>
+					<?php if ( !empty( $terms_url ) ) { ?>
+						<a href="<?php echo esc_url( $terms_url ); ?>" target="_blank"><?php esc_html_e( 'Terms of service', 'content-forge' ); ?></a> &nbsp; &nbsp;
+					<?php } ?>
+
+					<?php if ( !empty( $policy_url ) ) { ?>
+						<a href="<?php echo esc_url( $policy_url ); ?>" target="_blank"><?php esc_html_e( 'Data We Collect', 'content-forge' ); ?></a>
+					<?php } ?>
+				</div>
+			</div>
+		</div>
+		<?php
 	}
 }
 
