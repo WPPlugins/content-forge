@@ -29,7 +29,29 @@ class ComposerStaticInitbf03f7898ba1d1d082cbb8803c61a7b6
     );
 
     public static $classMap = array (
+        'BitApps\\WPTelemetry\\Telemetry\\Feedback\\Feedback' => __DIR__ . '/..' . '/bitapps/wp-telemetry/src/Telemetry/Feedback/Feedback.php',
+        'BitApps\\WPTelemetry\\Telemetry\\Report\\Report' => __DIR__ . '/..' . '/bitapps/wp-telemetry/src/Telemetry/Report/Report.php',
+        'BitApps\\WPTelemetry\\Telemetry\\Report\\ReportInfo' => __DIR__ . '/..' . '/bitapps/wp-telemetry/src/Telemetry/Report/ReportInfo.php',
+        'BitApps\\WPTelemetry\\Telemetry\\Telemetry' => __DIR__ . '/..' . '/bitapps/wp-telemetry/src/Telemetry/Telemetry.php',
+        'BitApps\\WPTelemetry\\Telemetry\\TelemetryConfig' => __DIR__ . '/..' . '/bitapps/wp-telemetry/src/Telemetry/TelemetryConfig.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'ContentForge\\Activator' => __DIR__ . '/../..' . '/includes/Activator.php',
+        'ContentForge\\Admin' => __DIR__ . '/../..' . '/includes/Admin.php',
+        'ContentForge\\Api' => __DIR__ . '/../..' . '/includes/Api.php',
+        'ContentForge\\Api\\CForge_REST_Controller' => __DIR__ . '/../..' . '/includes/Api/CForge_REST_Controller.php',
+        'ContentForge\\Api\\Comment' => __DIR__ . '/../..' . '/includes/Api/Comment.php',
+        'ContentForge\\Api\\Post' => __DIR__ . '/../..' . '/includes/Api/Post.php',
+        'ContentForge\\Api\\Taxonomy' => __DIR__ . '/../..' . '/includes/Api/Taxonomy.php',
+        'ContentForge\\Api\\User' => __DIR__ . '/../..' . '/includes/Api/User.php',
+        'ContentForge\\Generator\\Comment' => __DIR__ . '/../..' . '/includes/Generator/Comment.php',
+        'ContentForge\\Generator\\Generator' => __DIR__ . '/../..' . '/includes/Generator/Generator.php',
+        'ContentForge\\Generator\\Image' => __DIR__ . '/../..' . '/includes/Generator/Image.php',
+        'ContentForge\\Generator\\Post' => __DIR__ . '/../..' . '/includes/Generator/Post.php',
+        'ContentForge\\Generator\\Taxonomy' => __DIR__ . '/../..' . '/includes/Generator/Taxonomy.php',
+        'ContentForge\\Generator\\User' => __DIR__ . '/../..' . '/includes/Generator/User.php',
+        'ContentForge\\Loader' => __DIR__ . '/../..' . '/includes/Loader.php',
+        'ContentForge\\Telemetry_Manager' => __DIR__ . '/../..' . '/includes/Telemetry_Manager.php',
+        'ContentForge\\Traits\\ContainerTrait' => __DIR__ . '/../..' . '/includes/Traits/ContainerTrait.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

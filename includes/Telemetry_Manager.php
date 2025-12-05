@@ -303,45 +303,23 @@ class Telemetry_Manager
 		}
 
 		$policy_url = apply_filters( 'cforge_telemetry_policy_url', 'https://feedio.sapayth.com/policy' );
-		$terms_url  = apply_filters( 'cforge_telemetry_terms_url', '' );
 		$opt_in_url = wp_nonce_url( add_query_arg( TelemetryConfig::getPrefix() . 'tracking_opt_in', 'true' ), '_wpnonce' );
 		$opt_out_url = wp_nonce_url( add_query_arg( TelemetryConfig::getPrefix() . 'tracking_opt_out', 'true' ), '_wpnonce' );
 
-		$description = sprintf(
-			// Translators: The user name and the plugin name.
-			esc_html__(
-				'Hi, %1$s! This is an invitation to help our %2$s community.
-				If you opt-in, some data about your usage of %2$s will be shared with our teams (so they can work their butts off to improve).
-				We will also share some helpful info on WordPress, and our products from time to time.
-				And if you skip this, that\'s okay! Plugin still work just fine.',
-				'content-forge'
-			),
-			wp_get_current_user()->display_name,
-			TelemetryConfig::getTitle()
+		$plugin_name = TelemetryConfig::getTitle();
+		$notice_text = sprintf(
+			// Translators: %1$s is the plugin name, %2$s is the "what we collect" link.
+			__( 'Want to help make %1$s even more awesome? Allow %1$s to collect diagnostic data and usage information. (%2$s)', 'content-forge' ),
+			'<strong>' . esc_html( $plugin_name ) . '</strong>',
+			!empty( $policy_url ) ? '<a href="' . esc_url( $policy_url ) . '" target="_blank">' . esc_html__( 'what we collect', 'content-forge' ) . '</a>' : esc_html__( 'what we collect', 'content-forge' )
 		);
 		?>
-		<div class="updated" style="border: 1px solid #c3c4c7; padding: 15px">
-			<h1 style="padding: 0;"><?php echo esc_html( sprintf( __( 'We hope you love %s.', 'content-forge' ), TelemetryConfig::getTitle() ) ); ?></h1>
-
-			<p style="margin-bottom: 15px;">
-				<?php echo esc_html( $description ); ?>
+		<div class="updated">
+			<p><?php echo wp_kses_post( $notice_text ); ?></p>
+			<p class="submit">
+				&nbsp;<a href="<?php echo esc_url( $opt_in_url ); ?>" class="button-primary button-large"><?php esc_html_e( 'Allow', 'content-forge' ); ?></a>&nbsp;
+				<a href="<?php echo esc_url( $opt_out_url ); ?>" class="button-secondary button-large"><?php esc_html_e( 'No thanks', 'content-forge' ); ?></a>
 			</p>
-
-			<div style="display: flex; justify-content: space-between;">
-				<div>
-					<a href="<?php echo esc_url( $opt_in_url ); ?>" class="button-primary button-large"><?php esc_html_e( 'Allow & Continue', 'content-forge' ); ?></a> &nbsp;
-					<a href="<?php echo esc_url( $opt_out_url ); ?>" class="button-secondary button-large" style="border-color: transparent"><?php esc_html_e( 'Skip', 'content-forge' ); ?></a>
-				</div>
-				<div>
-					<?php if ( !empty( $terms_url ) ) { ?>
-						<a href="<?php echo esc_url( $terms_url ); ?>" target="_blank"><?php esc_html_e( 'Terms of service', 'content-forge' ); ?></a> &nbsp; &nbsp;
-					<?php } ?>
-
-					<?php if ( !empty( $policy_url ) ) { ?>
-						<a href="<?php echo esc_url( $policy_url ); ?>" target="_blank"><?php esc_html_e( 'Data We Collect', 'content-forge' ); ?></a>
-					<?php } ?>
-				</div>
-			</div>
 		</div>
 		<?php
 	}

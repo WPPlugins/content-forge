@@ -591,17 +591,32 @@ video {
 .cforge-mb-1 {
   margin-bottom: 0.25rem;
 }
+.cforge-mb-2 {
+  margin-bottom: 0.5rem;
+}
 .cforge-mb-4 {
   margin-bottom: 1rem;
 }
 .cforge-mb-6 {
   margin-bottom: 1.5rem;
 }
+.cforge-ml-2 {
+  margin-left: 0.5rem;
+}
+.cforge-ml-6 {
+  margin-left: 1.5rem;
+}
 .cforge-mr-2 {
   margin-right: 0.5rem;
 }
+.cforge-mt-1 {
+  margin-top: 0.25rem;
+}
 .cforge-mt-2 {
   margin-top: 0.5rem;
+}
+.cforge-mt-3 {
+  margin-top: 0.75rem;
 }
 .cforge-mt-4 {
   margin-top: 1rem;
@@ -675,6 +690,11 @@ video {
 .cforge-gap-4 {
   gap: 1rem;
 }
+.cforge-space-y-2 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.5rem * var(--tw-space-y-reverse));
+}
 .cforge-divide-y > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-y-reverse: 0;
   border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
@@ -719,6 +739,10 @@ video {
 }
 .cforge-border-2 {
   border-width: 2px;
+}
+.cforge-border-gray-200 {
+  --tw-border-opacity: 1;
+  border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
 }
 .cforge-border-gray-300 {
   --tw-border-opacity: 1;
@@ -899,6 +923,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(107 114 128 / var(--tw-text-opacity, 1));
 }
+.cforge-text-gray-600 {
+  --tw-text-opacity: 1;
+  color: rgb(75 85 99 / var(--tw-text-opacity, 1));
+}
 .cforge-text-gray-700 {
   --tw-text-opacity: 1;
   color: rgb(55 65 81 / var(--tw-text-opacity, 1));
@@ -938,6 +966,10 @@ video {
 .cforge-text-white {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+.cforge-text-yellow-600 {
+  --tw-text-opacity: 1;
+  color: rgb(202 138 4 / var(--tw-text-opacity, 1));
 }
 .cforge-underline {
   text-decoration-line: underline;
@@ -1008,6 +1040,10 @@ video {
 .focus\:cforge-outline-none:focus {
   outline: 2px solid transparent;
   outline-offset: 2px;
+}
+.focus\:cforge-ring-primary:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(98 116 142 / var(--tw-ring-opacity, 1));
 }
 .focus-visible\:cforge-outline:focus-visible {
   outline-style: solid;
