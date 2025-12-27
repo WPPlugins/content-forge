@@ -5,6 +5,7 @@ import '../css/common.css';
 import Header from './components/Header';
 import apiFetch from '@wordpress/api-fetch';
 import ListView from './components/ListView';
+import AIGenerateTab from './components/AIGenerateTab';
 
 const allowedPostTypes = ['post', 'page'];
 const allowedPostStatuses = ['publish', 'pending', 'draft', 'private'];
@@ -76,6 +77,13 @@ function AddNewView({ onCancel, onSuccess }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // For AI tab, generation is handled by the AIGenerateTab component
+    if (tab === 'ai') {
+      // Don't submit form for AI generation - it's handled by the component
+      return;
+    }
+
     const validationErrors = validate();
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
@@ -139,7 +147,7 @@ function AddNewView({ onCancel, onSuccess }) {
         <div className={`cforge-mb-4 cforge-p-3 cforge-rounded cforge-text-white ${notice.status === 'success' ? 'cforge-bg-green-500' : 'cforge-bg-red-500'}`}>{notice.message}</div>
       )}
       <div className="cforge-flex cforge-gap-4">
-        <div className="cforge-w-1/2">
+        <div className="cforge-w-1/3">
           <label
             className={`cforge-transition-all cforge-relative cforge-flex cforge-cursor-pointer cforge-rounded-lg cforge-border cforge-p-4 cforge-shadow-sm focus:cforge-outline-none cforge-bg-white ${tab === 'auto' ? 'cforge-border-primary cforge-border-2' : ''}`}
           >
@@ -161,7 +169,7 @@ function AddNewView({ onCancel, onSuccess }) {
             )}
           </label>
         </div>
-        <div className="cforge-w-1/2">
+        <div className="cforge-w-1/3">
           <label
             className={`cforge-transition-all cforge-relative cforge-flex cforge-cursor-pointer cforge-rounded-lg cforge-border cforge-p-4 cforge-shadow-sm focus:cforge-outline-none cforge-bg-white ${tab === 'manual' ? 'cforge-border-primary cforge-border-2' : ''}`}
           >
@@ -177,6 +185,35 @@ function AddNewView({ onCancel, onSuccess }) {
               <p className="cforge-text-sm cforge-text-gray-500">{__('Manually input post/page name and contents', 'content-forge')}</p>
             </div>
             {tab === 'manual' && (
+              <svg className="cforge-h-5 cforge-w-5 cforge-text-primary" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+                <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clipRule="evenodd" />
+              </svg>
+            )}
+          </label>
+        </div>
+        <div className="cforge-w-1/3">
+          <label
+            className={`cforge-transition-all cforge-relative cforge-flex cforge-cursor-pointer cforge-rounded-lg cforge-border cforge-p-4 cforge-shadow-sm focus:cforge-outline-none cforge-bg-white ${tab === 'ai' ? 'cforge-border-primary cforge-border-2' : ''}`}
+          >
+            <input
+              type="radio"
+              value="ai"
+              className="cforge-sr-only"
+              checked={tab === 'ai'}
+              onChange={() => setTab('ai')}
+            />
+            <div className="cforge-flex-1">
+              <div className="cforge-flex">
+                <p className="cforge-block cforge-text-sm cforge-font-medium cforge-text-gray-900 cforge-mr-4">{__('AI Generate', 'content-forge')}</p>
+                <div className="cforge-bg-green-100 cforge-text-green-700 cforge-text-xs cforge-font-semibold cforge-px-2 cforge-py-1 cforge-rounded-full">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="cforge-size-4 cforge-self-center">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
+                </svg>
+              </div>
+              </div>
+              <p className="cforge-text-sm cforge-text-gray-500">{__('Generate content using AI', 'content-forge')}</p>
+            </div>
+            {tab === 'ai' && (
               <svg className="cforge-h-5 cforge-w-5 cforge-text-primary" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
                 <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clipRule="evenodd" />
               </svg>
@@ -305,7 +342,7 @@ function AddNewView({ onCancel, onSuccess }) {
                   />
                 </div>
               </>
-            ) : (
+            ) : tab === 'manual' ? (
               <>
                 <div className="cforge-mb-4">
                   <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Type', 'content-forge')}</label>
@@ -383,7 +420,15 @@ function AddNewView({ onCancel, onSuccess }) {
                   </div>
                 )}
               </>
-            )}
+            ) : tab === 'ai' ? (
+              <AIGenerateTab
+                post={post}
+                setPost={setPost}
+                onSuccess={() => {
+                  // Content generated, user can now submit the form
+                }}
+              />
+            ) : null}
           </div>
           <div className="cforge-flex cforge-justify-end cforge-mt-6 cforge-gap-2">
             <button
@@ -394,13 +439,15 @@ function AddNewView({ onCancel, onSuccess }) {
             >
               {__('Cancel', 'content-forge')}
             </button>
-            <button
-              type="submit"
-              className="cforge-bg-primary cforge-text-white cforge-px-4 cforge-py-2 cforge-rounded cforge-font-semibold hover:cforge-bg-primaryHover"
-              disabled={submitting}
-            >
-              {submitting ? __('Generating...', 'content-forge') : __('Generate', 'content-forge')}
-            </button>
+            {tab !== 'ai' && (
+              <button
+                type="submit"
+                className="cforge-bg-primary cforge-text-white cforge-px-4 cforge-py-2 cforge-rounded cforge-font-semibold hover:cforge-bg-primaryHover"
+                disabled={submitting}
+              >
+                {submitting ? __('Generating...', 'content-forge') : __('Generate', 'content-forge')}
+              </button>
+            )}
           </div>
         </form>
       </div>
@@ -555,10 +602,12 @@ function PagesPostsApp() {
   };
 
   return (
-    <div className="cforge-bg-white cforge-p-8 cforge-min-h-screen">
+    <>
       <Header
-        title={__('Pages/Posts', 'content-forge')}
-      />
+          heading={__('Pages/Posts', 'content-forge')}
+        />
+        <div className="cforge-bg-white cforge-min-h-screen">
+      
 
       {view === 'list' ? (
         <>
@@ -625,6 +674,8 @@ function PagesPostsApp() {
         <AddNewView onCancel={() => setView('list')} onSuccess={handleSuccess} />
       )}
     </div>
+    </>
+    
   );
 }
 
