@@ -566,6 +566,9 @@ video {
   margin-left: auto;
   margin-right: auto;
 }
+.cforge-mb-0 {
+  margin-bottom: 0px;
+}
 .cforge-mb-1 {
   margin-bottom: 0.25rem;
 }
@@ -648,6 +651,12 @@ video {
 .cforge-w-2\/3 {
   width: 66.666667%;
 }
+.cforge-w-24 {
+  width: 6rem;
+}
+.cforge-w-32 {
+  width: 8rem;
+}
 .cforge-w-4 {
   width: 1rem;
 }
@@ -659,6 +668,9 @@ video {
 }
 .cforge-min-w-full {
   min-width: 100%;
+}
+.cforge-max-w-2xl {
+  max-width: 42rem;
 }
 .cforge-max-w-xs {
   max-width: 20rem;
@@ -708,6 +720,16 @@ video {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.5rem * var(--tw-space-y-reverse));
+}
+.cforge-space-y-3 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.75rem * var(--tw-space-y-reverse));
+}
+.cforge-space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(1rem * var(--tw-space-y-reverse));
 }
 .cforge-space-y-6 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
@@ -771,6 +793,10 @@ video {
 .cforge-border-blue-200 {
   --tw-border-opacity: 1;
   border-color: rgb(191 219 254 / var(--tw-border-opacity, 1));
+}
+.cforge-border-border {
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
 }
 .cforge-border-gray-200 {
   --tw-border-opacity: 1;
@@ -842,6 +868,9 @@ video {
 .cforge-bg-tertiary {
   --tw-bg-opacity: 1;
   background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+}
+.cforge-bg-tertiary\/30 {
+  background-color: rgb(241 245 249 / 0.3);
 }
 .cforge-bg-warning {
   --tw-bg-opacity: 1;
@@ -1032,6 +1061,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(127 29 29 / var(--tw-text-opacity, 1));
 }
+.cforge-text-secondary {
+  --tw-text-opacity: 1;
+  color: rgb(71 85 105 / var(--tw-text-opacity, 1));
+}
 .cforge-text-text-primary {
   --tw-text-opacity: 1;
   color: rgb(30 41 59 / var(--tw-text-opacity, 1));
@@ -1126,6 +1159,9 @@ video {
 }
 .hover\:cforge-underline:hover {
   text-decoration-line: underline;
+}
+.hover\:cforge-no-underline:hover {
+  text-decoration-line: none;
 }
 .focus\:cforge-outline-none:focus {
   outline: 2px solid transparent;

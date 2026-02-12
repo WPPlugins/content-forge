@@ -4,7 +4,7 @@ Tags: fake data, dummy content, testing, development, generator
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,14 +37,6 @@ Content Forge is a powerful WordPress plugin designed for developers and site bu
 * Performance testing with large datasets
 * Content structure planning
 * Training and educational purposes
-
-= Developer Friendly =
-
-* Clean, object-oriented code structure
-* Follows WordPress coding standards
-* Extensible with hooks and filters
-* Well-documented codebase
-* PSR-4 autoloading
 
 == Installation ==
 
@@ -84,6 +76,10 @@ Yes, Content Forge is fully translation ready and includes a .pot file for trans
 5. Bulk content management tools
 
 == Changelog ==
+= 1.3.0 12-02-2026 =
+* New - WooCommerce integration
+* New - weDocs integration
+
 = 1.2.0 19-12-2025 =
 * New - Optional AI-powered content generation using OpenAI, Anthropic and Google
 * New - Add feature image using Picsum and Placehold.co
@@ -93,13 +89,6 @@ Yes, Content Forge is fully translation ready and includes a .pot file for trans
 * New - Added featured image generation with placeholder support
 * New - Added post excerpt generation
 * Enhancement – Content formatting for both Block and Classic editors
-
-== Developer Notes ==
-
-* All classes use PSR-4 autoloading
-* Hooks and filters are available for customization
-* Clean separation of concerns with dedicated generator classes
-* Comprehensive error handling and validation
 
 == Privacy Policy ==
 
