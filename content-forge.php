@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Content Forge
  * Description: Generate fake/dummy posts, pages, users, comments for development/testing.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Author: Sapayth H.
  * Author URI: https://sapayth.com
  * Text Domain: content-forge
@@ -31,7 +31,7 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 }
 
 final class ContentForge {
-    const VERSION = '1.3.0';
+    const VERSION = '1.4.0';
 
     /**
      * Class constructor.
@@ -39,6 +39,7 @@ final class ContentForge {
     private function __construct() {
         $this->define_constants();
         register_activation_hook( __FILE__, [ 'ContentForge\\Activator', 'activate' ] );
+        register_deactivation_hook( __FILE__, [ 'ContentForge\\Deactivator', 'deactivate' ] );
         $loader = new Loader();
         add_action( 'init', [ $loader, 'load' ] );
         // load the general functions

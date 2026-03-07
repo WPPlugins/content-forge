@@ -110,10 +110,6 @@ class Post extends Generator {
                 }
             }
 
-            // Log data before saving post for debugging
-            $title_sample   = mb_substr( $title, 0, 100 );
-            $content_sample = mb_substr( $content, 0, 300 );
-
             $post_data = [
                 'post_title'   => $title,
                 'post_content' => $content,
@@ -133,6 +129,19 @@ class Post extends Generator {
             // Remove generate_excerpt from post_data as it's not a valid wp_insert_post parameter
             unset( $post_data['generate_excerpt'] );
 
+            // Generate random post_date within the specified date range if provided
+            if ( ! empty( $post_data['date_from'] ) && ! empty( $post_data['date_to'] ) ) {
+                $from_ts = strtotime( $post_data['date_from'] );
+                $to_ts   = strtotime( $post_data['date_to'] );
+
+                if ( $from_ts && $to_ts && $from_ts <= $to_ts ) {
+                    $random_ts                  = wp_rand( $from_ts, $to_ts );
+                    $post_data['post_date']     = gmdate( 'Y-m-d H:i:s', $random_ts );
+                    $post_data['post_date_gmt'] = get_gmt_from_date( $post_data['post_date'] );
+                }
+            }
+            unset( $post_data['date_from'], $post_data['date_to'] );
+
             if ( $should_generate_excerpt && ( ! isset( $post_data['post_excerpt'] ) || empty( $post_data['post_excerpt'] ) ) ) {
                 $filtered_excerpt          = apply_filters( 'cforge_generate_post_excerpt', '', $post_type, $args );
                 $post_data['post_excerpt'] = ( '' !== $filtered_excerpt ) ? $filtered_excerpt : $this->generate_excerpt( $post_data['post_content'] );
@@ -149,6 +158,21 @@ class Post extends Generator {
 
                 if ( 'product' === $post_type && ! empty( $args['product_options'] ) && is_array( $args['product_options'] ) ) {
                     \ContentForge\Integration\WooCommerce_Product::apply_product_options( $post_id, $args['product_options'] );
+                }
+
+                if ( 'download' === $post_type ) {
+                    $download_options = isset( $args['download_options'] ) && is_array( $args['download_options'] ) ? $args['download_options'] : [];
+                    \ContentForge\Integration\EDD_Download::apply_download_defaults( $post_id, $download_options );
+                }
+
+                if ( 'tribe_events' === $post_type ) {
+                    $event_options = isset( $args['event_options'] ) && is_array( $args['event_options'] ) ? $args['event_options'] : [];
+                    \ContentForge\Integration\TEC_Event::apply_event_defaults( $post_id, $event_options );
+                }
+
+                if ( 'wpuf_subscription' === $post_type ) {
+                    $subscription_options = isset( $args['subscription_options'] ) && is_array( $args['subscription_options'] ) ? $args['subscription_options'] : [];
+                    \ContentForge\Integration\WPUF_Subscription::apply_subscription_defaults( $post_id, $subscription_options );
                 }
 
                 // Generate Featured Image if requested

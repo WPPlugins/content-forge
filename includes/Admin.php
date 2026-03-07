@@ -274,28 +274,34 @@ class Admin {
             ],
         ];
         if ( isset( $page_configs[ $hook ] ) ) {
-            self::enqueue_page_assets( $page_configs[ $hook ] );
+            $config = $page_configs[ $hook ];
+            self::enqueue_page_assets( $config );
         }
     }
 
     /**
      * Get post types available for the Custom Post Types admin page.
-     * Excludes post, page, and attachment so only custom post types appear. Filterable via cforge_cpt_page_post_types.
+     * Only includes post types allowed for content generation (docs, product, download, wpuf_subscription, tribe_events).
+     * Filterable via cforge_cpt_page_post_types.
      *
      * @return array Array of arrays with 'name' and 'label' keys.
      */
     public static function get_cpt_page_post_types() {
+        $allowed    = \cforge_get_allowed_post_types();
         $post_types = get_post_types(
             [
-				'public'  => true,
-				'show_ui' => true,
-			],
-			'objects'
+                'public'  => true,
+                'show_ui' => true,
+            ],
+            'objects'
         );
-        $excluded   = [ 'post', 'page', 'attachment' ];
-        $list       = [];
+        $list = [];
         foreach ( $post_types as $name => $obj ) {
-            if ( in_array( $name, $excluded, true ) ) {
+            // post and page have their own dedicated pages
+            if ( in_array( $name, [ 'post', 'page' ], true ) ) {
+                continue;
+            }
+            if ( ! in_array( $name, $allowed, true ) ) {
                 continue;
             }
             $list[] = [

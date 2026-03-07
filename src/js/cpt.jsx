@@ -1,10 +1,12 @@
 import { useState, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { ToggleControl } from '@wordpress/components';
 import '../css/common.css';
 import Header from './components/Header';
 import apiFetch from '@wordpress/api-fetch';
 import ListView from './components/ListView';
 import MultiSelect from './components/MultiSelect';
+import DateRangePicker from './components/DateRangePicker';
 
 const STOCK_STATUSES = [
 	{ value: 'instock', label: 'In stock' },
@@ -12,56 +14,13 @@ const STOCK_STATUSES = [
 	{ value: 'onbackorder', label: 'On backorder' },
 ];
 
-/**
- * WeDocs hierarchy: Documentation (root) → Section → Article.
- * @see https://wedocs.co/docs/wedocs/how-to/how-to-create-a-section/
- */
-const WEDOCS_HIERARCHY_OPTIONS = [
-	{ value: 1, label: __('Documentation only', 'content-forge'), levelsLabel: __('1 level', 'content-forge'), description: __('Only top-level documentation items (flat list).', 'content-forge') },
-	{ value: 2, label: __('Documentation + Sections', 'content-forge'), levelsLabel: __('2 levels', 'content-forge'), description: __('One documentation root with sections under it.', 'content-forge') },
-	{ value: 3, label: __('Documentation + Sections + Articles', 'content-forge'), levelsLabel: __('3 levels', 'content-forge'), description: __('Doc → Sections → Articles (full weDocs structure).', 'content-forge') },
-	{ value: 4, label: __('Full hierarchy (4 levels)', 'content-forge'), levelsLabel: __('4 levels', 'content-forge'), description: __('Doc → Sections → Articles → nested Articles.', 'content-forge') },
-	{ value: 5, label: __('Full hierarchy (5 levels)', 'content-forge'), levelsLabel: __('5 levels', 'content-forge'), description: __('Doc → Sections → Articles with deeper nesting.', 'content-forge') },
+const WEDOCS_LEVEL_NAMES = [
+	{ key: 'documentation', label: __('Documentation', 'content-forge') },
+	{ key: 'sections', label: __('Sections', 'content-forge') },
+	{ key: 'articles', label: __('Articles', 'content-forge') },
+	{ key: 'nested_articles', label: __('Nested Articles', 'content-forge') },
+	{ key: 'deeper_nesting', label: __('Deeper Nesting', 'content-forge') },
 ];
-
-function getDocsLevelCounts(total, levels) {
-	if (levels < 2 || total < 2) {
-		return [Math.min(1, total)];
-	}
-	let remaining = total - 1;
-	const result = [1];
-	for (let l = 1; l < levels; l++) {
-		const levelsLeft = levels - l;
-		const take = Math.ceil(remaining / levelsLeft);
-		result.push(take);
-		remaining -= take;
-	}
-	return result;
-}
-
-/**
- * Random split of total into levels parts, each >= 1 (for WeDocs hierarchy).
- * Requires total >= levels.
- */
-function randomLevelCounts(total, levels) {
-	if (levels < 2 || total < levels) {
-		return total >= 1 ? [total] : [1];
-	}
-	let remaining = total - levels;
-	const counts = [];
-	for (let l = 0; l < levels - 1; l++) {
-		const take = Math.floor(Math.random() * (remaining + 1));
-		counts.push(1 + take);
-		remaining -= take;
-	}
-	counts.push(1 + remaining);
-	return counts;
-}
-
-function getWedocsLevelName(levelIndex) {
-	const names = ['Documentation', 'Sections', 'Articles'];
-	return names[Math.min(levelIndex, 2)] || 'Articles';
-}
 
 function AddNewView({ onCancel, onSuccess }) {
 	const postTypes = window.cforge?.post_types || [];
@@ -82,13 +41,17 @@ function AddNewView({ onCancel, onSuccess }) {
 			stock_status: ['instock'],
 		},
 		docs_options: {
-			levels: 1,
-			level_counts: null,
+			generation_mode: 'random',
+			level_counts: [1, 0, 0, 0, 0],
 		},
 	});
 	const [errors, setErrors] = useState({});
 	const [notice, setNotice] = useState(null);
 	const [submitting, setSubmitting] = useState(false);
+	const [randomizeDates, setRandomizeDates] = useState(false);
+	const [dateFrom, setDateFrom] = useState('');
+	const [dateTo, setDateTo] = useState('');
+
 
 	useEffect(() => {
 		if (postTypes.length && !form.post_type) {
@@ -96,31 +59,57 @@ function AddNewView({ onCancel, onSuccess }) {
 		}
 	}, [postTypes, form.post_type]);
 
-	const levels = form.docs_options.levels;
-	const totalForDocs = Math.max(1, Number(form.post_number) || 1);
-	const levelCounts = form.docs_options.level_counts;
-	const levelsNeedCounts = form.post_type === 'docs' && wedocsActive && levels >= 2 && totalForDocs >= levels;
-
-	useEffect(() => {
-		if (!levelsNeedCounts) return;
-		setForm((f) => ({
-			...f,
-			docs_options: {
-				...f.docs_options,
-				level_counts: randomLevelCounts(totalForDocs, levels),
-			},
-		}));
-	}, [levelsNeedCounts, levels, totalForDocs]);
+	// Calculate total from manual level counts (per-parent multiplication)
+	const manualTotal = (() => {
+		const counts = form.docs_options.level_counts || [0, 0, 0, 0, 0];
+		let total = 0;
+		let parentsAtLevel = 1; // Level 0 (Documentation) has 1 "parent" (the root)
+		for (let i = 0; i < counts.length; i++) {
+			const count = Number(counts[i]) || 0;
+			if (i === 0) {
+				// Level 0: Just the count itself (Documentation roots)
+				total += count;
+				parentsAtLevel = count;
+			} else if (count > 0 && parentsAtLevel > 0) {
+				// Level 1+: count is PER parent, so multiply
+				const itemsAtThisLevel = count * parentsAtLevel;
+				total += itemsAtThisLevel;
+				parentsAtLevel = itemsAtThisLevel;
+			}
+		}
+		return total;
+	})();
 
 	const validate = () => {
 		const newErrors = {};
-		const num = Number(form.post_number);
-		if (!num || num < 1) {
-			newErrors.post_number = __('Number must be at least 1', 'content-forge');
-		}
+		const isDocs = form.post_type === 'docs' && wedocsActive;
+
 		if (!form.post_type) {
 			newErrors.post_type = __('Please select a post type', 'content-forge');
 		}
+
+		// For non-docs, validate post_number
+		if (!isDocs) {
+			const num = Number(form.post_number);
+			if (!num || num < 1) {
+				newErrors.post_number = __('Number must be at least 1', 'content-forge');
+			}
+		}
+
+		// For docs manual mode, validate level counts
+		if (isDocs && form.docs_options.generation_mode === 'manual') {
+			const counts = form.docs_options.level_counts || [];
+			// Documentation (first level) must be at least 1
+			if ((Number(counts[0]) || 0) < 1) {
+				newErrors.docs_documentation = __('Documentation must have at least 1 item.', 'content-forge');
+			}
+			// Total must be at least 1
+			const sum = counts.reduce((s, c) => s + (Number(c) || 0), 0);
+			if (sum < 1) {
+				newErrors.docs_total = __('Total must be at least 1.', 'content-forge');
+			}
+		}
+
 		if (form.post_type === 'product' && woocommerceActive) {
 			const po = form.product_options;
 			const priceMin = Number(po.price_min);
@@ -134,15 +123,6 @@ function AddNewView({ onCancel, onSuccess }) {
 			const statuses = Array.isArray(po.stock_status) ? po.stock_status : [po.stock_status];
 			if (statuses.length === 0) {
 				newErrors.stock_status = __('Select at least one stock status', 'content-forge');
-			}
-		}
-		if (form.post_type === 'docs' && wedocsActive && form.docs_options.levels >= 2 && Array.isArray(form.docs_options.level_counts)) {
-			const counts = form.docs_options.level_counts;
-			const sum = counts.reduce((s, c) => s + (Number(c) || 0), 0);
-			if (sum !== num) {
-				newErrors.docs_level_counts = __('Level counts must total the number to generate.', 'content-forge');
-			} else if (counts.some((c) => (Number(c) || 0) < 1)) {
-				newErrors.docs_level_counts = __('Each level must have at least 1 item.', 'content-forge');
 			}
 		}
 		return newErrors;
@@ -162,6 +142,12 @@ function AddNewView({ onCancel, onSuccess }) {
 			post_status: form.post_status,
 			comment_status: 'closed',
 		};
+
+		if (randomizeDates && dateFrom && dateTo) {
+			payload.date_from = dateFrom;
+			payload.date_to = dateTo;
+		}
+
 		if (form.post_type === 'product' && woocommerceActive) {
 			const po = form.product_options;
 			payload.product_options = {
@@ -176,14 +162,22 @@ function AddNewView({ onCancel, onSuccess }) {
 				payload.product_options.sale_price_max = Number(po.sale_price_max);
 			}
 		}
+
 		if (form.post_type === 'docs' && wedocsActive) {
-			const levels = Number(form.docs_options.levels) || 1;
-			payload.docs_options = { levels: Math.min(5, Math.max(1, levels)) };
-			if (levels >= 2 && Array.isArray(form.docs_options.level_counts) && form.docs_options.level_counts.length === levels) {
-				payload.docs_options.level_counts = form.docs_options.level_counts.map((c) => Math.max(1, parseInt(c, 10) || 1));
-				payload.post_number = payload.docs_options.level_counts.reduce((s, c) => s + c, 0);
+			const mode = form.docs_options.generation_mode;
+			payload.docs_options = { generation_mode: mode };
+
+			if (mode === 'manual') {
+				// Manual mode: use the level counts directly
+				const counts = form.docs_options.level_counts || [1, 0, 0, 0, 0];
+				payload.docs_options.level_counts = counts.map((c) => Math.max(0, parseInt(c, 10) || 0));
+				payload.post_number = counts.reduce((s, c) => s + (Number(c) || 0), 0);
+			} else {
+				// Random mode: server will auto-generate realistic amounts
+				payload.post_number = 0; // Indicates auto-generate
 			}
 		}
+
 		try {
 			await apiFetch({
 				path: 'posts/bulk',
@@ -210,6 +204,28 @@ function AddNewView({ onCancel, onSuccess }) {
 
 	const errorClass = (field) => (errors[field] ? 'cforge-border-red-500 cforge-outline-red-500' : '');
 	const isProduct = form.post_type === 'product' && woocommerceActive;
+
+	if (!postTypes.length) {
+		return (
+			<div className="cforge-w-full cforge-bg-white cforge-rounded cforge-p-6 cforge-relative cforge-max-w-2xl">
+				<div className="cforge-text-center cforge-py-8">
+					<p className="cforge-text-gray-500 cforge-text-lg cforge-mb-2">
+						{__('No custom post types available', 'content-forge')}
+					</p>
+					<p className="cforge-text-gray-400 cforge-text-sm cforge-mb-4">
+						{__('Install and activate a supported plugin to generate custom post type content. Supported plugins: WooCommerce, weDocs, Easy Digital Downloads, WP User Frontend, The Events Calendar.', 'content-forge')}
+					</p>
+					<button
+						type="button"
+						className="cforge-bg-gray-200 cforge-text-gray-700 cforge-px-4 cforge-py-2 cforge-rounded cforge-font-semibold hover:cforge-bg-gray-300"
+						onClick={onCancel}
+					>
+						{__('Go Back', 'content-forge')}
+					</button>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div className="cforge-w-full cforge-bg-white cforge-rounded cforge-p-6 cforge-relative cforge-max-w-2xl">
@@ -243,21 +259,23 @@ function AddNewView({ onCancel, onSuccess }) {
 							<p className="cforge-text-red-500 cforge-text-sm cforge-mt-1">{errors.post_type}</p>
 						)}
 					</div>
-					<div>
-						<label className="cforge-block cforge-mb-1 cforge-font-medium">
-							{__('Number to generate', 'content-forge')}
-						</label>
-						<input
-							type="number"
-							min="1"
-							className={`cforge-input ${errorClass('post_number')}`}
-							value={form.post_number}
-							onChange={(e) => setForm({ ...form, post_number: e.target.value })}
-						/>
-						{errors.post_number && (
-							<p className="cforge-text-red-500 cforge-text-sm cforge-mt-1">{errors.post_number}</p>
-						)}
-					</div>
+					{!(form.post_type === 'docs' && wedocsActive) && (
+						<div>
+							<label className="cforge-block cforge-mb-1 cforge-font-medium">
+								{__('Number to generate', 'content-forge')}
+							</label>
+							<input
+								type="number"
+								min="1"
+								className={`cforge-input ${errorClass('post_number')}`}
+								value={form.post_number}
+								onChange={(e) => setForm({ ...form, post_number: e.target.value })}
+							/>
+							{errors.post_number && (
+								<p className="cforge-text-red-500 cforge-text-sm cforge-mt-1">{errors.post_number}</p>
+							)}
+						</div>
+					)}
 					<div>
 						<label className="cforge-block cforge-mb-1 cforge-font-medium">
 							{__('Status', 'content-forge')}
@@ -279,7 +297,7 @@ function AddNewView({ onCancel, onSuccess }) {
 								{__('WeDocs hierarchy', 'content-forge')}
 							</h3>
 							<p className="cforge-text-sm cforge-text-secondary cforge-m-0">
-								{__('In weDocs, content is organized as: Documentation (root) → Sections → Articles. Choose what to generate below.', 'content-forge')}
+								{__('In weDocs, content is organized as: Documentation (root) → Sections → Articles.', 'content-forge')}
 								{' '}
 								<a
 									href="https://wedocs.co/docs/wedocs/how-to/how-to-create-a-section/"
@@ -292,91 +310,93 @@ function AddNewView({ onCancel, onSuccess }) {
 							</p>
 							<div>
 								<label className="cforge-block cforge-mb-1 cforge-font-medium">
-									{__('What to generate', 'content-forge')}
+									{__('Generation mode', 'content-forge')}
 								</label>
 								<select
 									className="cforge-input cforge-w-full"
-									value={form.docs_options.levels}
+									value={form.docs_options.generation_mode}
 									onChange={(e) =>
 										setForm({
 											...form,
 											docs_options: {
 												...form.docs_options,
-												levels: Number(e.target.value),
+												generation_mode: e.target.value,
 											},
 										})
 									}
 								>
-									{WEDOCS_HIERARCHY_OPTIONS.map((opt) => (
-										<option key={opt.value} value={opt.value}>
-											{opt.label} ({opt.levelsLabel})
-										</option>
-									))}
+									<option value="random">{__('Generate Randomly', 'content-forge')}</option>
+									<option value="manual">{__('Generate Manually', 'content-forge')}</option>
 								</select>
-								{(() => {
-									const selected = WEDOCS_HIERARCHY_OPTIONS.find((o) => o.value === form.docs_options.levels);
-									if (!selected) return null;
-									return (
-										<p className="cforge-text-sm cforge-text-secondary cforge-mt-1 cforge-mb-0">
-											{selected.description}
-										</p>
-									);
-								})()}
 							</div>
-							{levelsNeedCounts && Array.isArray(levelCounts) && levelCounts.length === levels && (
+
+							{form.docs_options.generation_mode === 'random' && (
+								<p className="cforge-text-sm cforge-text-secondary cforge-m-0">
+									{__('We will automatically generate a realistic hierarchy with docs, sections, articles, and nested content.', 'content-forge')}
+								</p>
+							)}
+
+							{form.docs_options.generation_mode === 'manual' && (
 								<>
 									<p className="cforge-text-sm cforge-text-secondary cforge-m-0">
-										{__('Edit the number for each level (last level auto-adjusts so total matches).', 'content-forge')}
+										{__('Enter the number of items for each level. Counts are per parent (e.g., Sections per Documentation). Documentation must be at least 1.', 'content-forge')}
 									</p>
 									<div className="cforge-space-y-3">
-										{levelCounts.map((count, idx) => {
-											const isLast = idx === levels - 1;
-											const levelName = getWedocsLevelName(idx);
-											return (
-												<div key={idx} className="cforge-flex cforge-items-center cforge-gap-2">
-													<label className="cforge-w-32 cforge-text-sm cforge-font-medium">
-														{__(levelName, 'content-forge')}:
-													</label>
-													<input
-														type="number"
-														min={isLast ? 0 : 1}
-														className="cforge-input cforge-w-24"
-														value={isLast ? Math.max(0, Number(count)) : count}
-														readOnly={isLast}
-														title={isLast ? __('Auto-calculated so total matches.', 'content-forge') : undefined}
-														onChange={(e) => {
-															if (isLast) return;
-															const val = parseInt(e.target.value, 10);
-															if (Number.isNaN(val)) return;
-															const next = [...levelCounts];
-															next[idx] = Math.max(1, val);
-															const sumOthers = next.slice(0, -1).reduce((s, c) => s + Number(c), 0);
-															next[levels - 1] = totalForDocs - sumOthers;
-															setForm({
-																...form,
-																docs_options: { ...form.docs_options, level_counts: next },
-															});
-														}}
-													/>
-													{isLast && (
-														<span className="cforge-text-xs cforge-text-secondary">
-															{__('(auto)', 'content-forge')}
-														</span>
-													)}
-												</div>
-											);
-										})}
+										{WEDOCS_LEVEL_NAMES.map((level, idx) => (
+											<div key={idx} className="cforge-flex cforge-items-center cforge-gap-2">
+												<label className="cforge-w-40 cforge-text-sm cforge-font-medium">
+													{level.label}:
+												</label>
+												<input
+													type="number"
+													min={idx === 0 ? 1 : 0}
+													className={`cforge-input cforge-w-24 ${idx === 0 && errors.docs_documentation ? 'cforge-border-red-500 cforge-outline-red-500' : ''}`}
+													value={form.docs_options.level_counts?.[idx] || 0}
+													onChange={(e) => {
+														const val = parseInt(e.target.value, 10);
+														if (Number.isNaN(val) || val < (idx === 0 ? 1 : 0)) return;
+														const next = [...(form.docs_options.level_counts || [1, 0, 0, 0, 0])];
+														next[idx] = val;
+														setForm({
+															...form,
+															docs_options: { ...form.docs_options, level_counts: next },
+														});
+													}}
+												/>
+											</div>
+										))}
 									</div>
 									<p className="cforge-text-sm cforge-font-medium cforge-text-primary cforge-m-0">
-										{__('Total:', 'content-forge')} {levelCounts.reduce((s, c) => s + (Number(c) || 0), 0)}
+										{__('Total:', 'content-forge')} {manualTotal}
 									</p>
-									{errors.docs_level_counts && (
-										<p className="cforge-text-sm cforge-text-red-500 cforge-m-0">{errors.docs_level_counts}</p>
+									{(errors.docs_documentation || errors.docs_total) && (
+										<p className="cforge-text-sm cforge-text-red-500 cforge-m-0">
+											{errors.docs_documentation || errors.docs_total}
+										</p>
 									)}
 								</>
 							)}
 						</div>
 					)}
+
+					<div className="cforge-border cforge-border-gray-200 cforge-rounded-lg cforge-p-4 cforge-bg-gray-50">
+						<ToggleControl
+							label={__('Randomize Post Dates', 'content-forge')}
+							checked={randomizeDates}
+							onChange={setRandomizeDates}
+							help={__('Assign a random publish date within a date range to each generated post', 'content-forge')}
+						/>
+						{randomizeDates && (
+							<div className="cforge-mt-3">
+								<DateRangePicker
+									dateFrom={dateFrom}
+									dateTo={dateTo}
+									onDateFromChange={setDateFrom}
+									onDateToChange={setDateTo}
+								/>
+							</div>
+						)}
+					</div>
 
 					{isProduct && (
 						<div className="cforge-border cforge-border-border cforge-rounded cforge-p-4 cforge-bg-tertiary/30 cforge-space-y-4">
@@ -592,10 +612,8 @@ function CptApp() {
 		setLoading(true);
 		setError(null);
 
-		apiFetch({
-			path: `posts/list?page=${page}&per_page=${perPage}&exclude_post_types=post,page`,
-			method: 'GET',
-		})
+		const path = `posts/list?page=${page}&per_page=${perPage}&exclude_post_types=post,page`;
+		apiFetch({ path, method: 'GET' })
 			.then((res) => {
 				if (!isMounted) return;
 				setItems(res.items || []);
@@ -621,10 +639,8 @@ function CptApp() {
 		setLoading(true);
 		setError(null);
 
-		apiFetch({
-			path: `posts/list?page=${pageToLoad}&per_page=${perPage}&exclude_post_types=post,page`,
-			method: 'GET',
-		})
+		const refreshPath = `posts/list?page=${pageToLoad}&per_page=${perPage}&exclude_post_types=post,page`;
+		apiFetch({ path: refreshPath, method: 'GET' })
 			.then((res) => {
 				setItems(res.items || []);
 				setTotal(res.total || 0);

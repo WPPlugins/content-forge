@@ -6,6 +6,7 @@ import Header from './components/Header';
 import apiFetch from '@wordpress/api-fetch';
 import ListView from './components/ListView';
 import AIGenerateTab from './components/AIGenerateTab';
+import DateRangePicker from './components/DateRangePicker';
 
 const allowedPostTypes = ['post', 'page'];
 const allowedPostStatuses = ['publish', 'pending', 'draft', 'private'];
@@ -25,6 +26,10 @@ function AddNewView({ onCancel, onSuccess }) {
   const [generateImage, setGenerateImage] = useState(false);
   const [imageSources, setImageSources] = useState({ picsum: true, placehold: false });
   const [generateExcerpt, setGenerateExcerpt] = useState(true);
+  const [randomizeDates, setRandomizeDates] = useState(false);
+  const today = new Date().toISOString().split('T')[0];
+  const [dateFrom, setDateFrom] = useState(today);
+  const [dateTo, setDateTo] = useState(today);
   const [pages, setPages] = useState([]);
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState(null);
@@ -108,6 +113,11 @@ function AddNewView({ onCancel, onSuccess }) {
     // Add excerpt generation option
     if (tab === 'auto') {
       payload.generate_excerpt = generateExcerpt;
+    }
+    // Add date range options
+    if (randomizeDates && dateFrom && dateTo) {
+      payload.date_from = dateFrom;
+      payload.date_to = dateTo;
     }
     if (tab === 'auto') {
       payload.post_number = Number(post.post_number);
@@ -228,53 +238,57 @@ function AddNewView({ onCancel, onSuccess }) {
           <div className="cforge-mt-8">
             {tab === 'auto' ? (
               <>
-                <div className="cforge-mb-4">
-                  <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Number of Pages/Posts', 'content-forge')}</label>
-                  <input
-                    type="number"
-                    min="1"
-                    className={`cforge-input ${errorClass('post_number')}`}
-                    value={post['post_number']}
-                    onChange={e => setPost({ ...post, post_number: e.target.value })}
-                  />
-                  {errors['post_number'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_number']}</p>}
+                <div className="cforge-flex cforge-gap-4 cforge-mb-4">
+                  <div className="cforge-flex-1">
+                    <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Type', 'content-forge')}</label>
+                    <select
+                      className={`cforge-input ${errorClass('post_type')}`}
+                      value={post['post_type']}
+                      onChange={e => setPost({ ...post, post_type: e.target.value })}
+                    >
+                      <option value="post">{__('Post', 'content-forge')}</option>
+                      <option value="page">{__('Page', 'content-forge')}</option>
+                    </select>
+                    {errors['post_type'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_type']}</p>}
+                  </div>
+                  <div className="cforge-flex-1">
+                    <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Number of Pages/Posts', 'content-forge')}</label>
+                    <input
+                      type="number"
+                      min="1"
+                      className={`cforge-input ${errorClass('post_number')}`}
+                      value={post['post_number']}
+                      onChange={e => setPost({ ...post, post_number: e.target.value })}
+                    />
+                    {errors['post_number'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_number']}</p>}
+                  </div>
                 </div>
-                <div className="cforge-mb-4">
-                  <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Type', 'content-forge')}</label>
-                  <select
-                    className={`cforge-input ${errorClass('post_type')}`}
-                    value={post['post_type']}
-                    onChange={e => setPost({ ...post, post_type: e.target.value })}
-                  >
-                    <option value="post">{__('Post', 'content-forge')}</option>
-                    <option value="page">{__('Page', 'content-forge')}</option>
-                  </select>
-                  {errors['post_type'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_type']}</p>}
-                </div>
-                <div className="cforge-mb-4">
-                  <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Pages/Posts Status', 'content-forge')}</label>
-                  <select
-                    className={`cforge-input ${errorClass('post_status')}`}
-                    value={post['post_status']}
-                    onChange={e => setPost({ ...post, post_status: e.target.value })}
-                  >
-                    <option value="publish">{__('Publish', 'content-forge')}</option>
-                    <option value="pending">{__('Pending', 'content-forge')}</option>
-                    <option value="draft">{__('Draft', 'content-forge')}</option>
-                  </select>
-                  {errors['post_status'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_status']}</p>}
-                </div>
-                <div className="cforge-mb-4">
-                  <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Comment Status', 'content-forge')}</label>
-                  <select
-                    className={`cforge-input ${errorClass('comment_status')}`}
-                    value={post['comment_status']}
-                    onChange={e => setPost({ ...post, comment_status: e.target.value })}
-                  >
-                    <option value="closed">{__('Closed', 'content-forge')}</option>
-                    <option value="open">{__('Open', 'content-forge')}</option>
-                  </select>
-                  {errors['comment_status'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['comment_status']}</p>}
+                <div className="cforge-flex cforge-gap-4 cforge-mb-4">
+                  <div className="cforge-flex-1">
+                    <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Pages/Posts Status', 'content-forge')}</label>
+                    <select
+                      className={`cforge-input ${errorClass('post_status')}`}
+                      value={post['post_status']}
+                      onChange={e => setPost({ ...post, post_status: e.target.value })}
+                    >
+                      <option value="publish">{__('Publish', 'content-forge')}</option>
+                      <option value="pending">{__('Pending', 'content-forge')}</option>
+                      <option value="draft">{__('Draft', 'content-forge')}</option>
+                    </select>
+                    {errors['post_status'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_status']}</p>}
+                  </div>
+                  <div className="cforge-flex-1">
+                    <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Comment Status', 'content-forge')}</label>
+                    <select
+                      className={`cforge-input ${errorClass('comment_status')}`}
+                      value={post['comment_status']}
+                      onChange={e => setPost({ ...post, comment_status: e.target.value })}
+                    >
+                      <option value="closed">{__('Closed', 'content-forge')}</option>
+                      <option value="open">{__('Open', 'content-forge')}</option>
+                    </select>
+                    {errors['comment_status'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['comment_status']}</p>}
+                  </div>
                 </div>
                 {post.post_type === 'page' && (
                   <div className="cforge-mb-4">
@@ -293,13 +307,33 @@ function AddNewView({ onCancel, onSuccess }) {
                   </div>
                 )}
                 <div className="cforge-mb-4 cforge-border cforge-border-gray-200 cforge-rounded-lg cforge-p-4 cforge-bg-gray-50">
-                  <ToggleControl
-                    label={__('Generate Featured Image', 'content-forge')}
-                    checked={generateImage}
-                    onChange={setGenerateImage}
-                  />
+                  <div className="cforge-flex cforge-gap-6">
+                    <div className="cforge-flex-1">
+                      <ToggleControl
+                        label={__('Generate Featured Image', 'content-forge')}
+                        checked={generateImage}
+                        onChange={setGenerateImage}
+                      />
+                    </div>
+                    <div className="cforge-flex-1">
+                      <ToggleControl
+                        label={__('Generate Post Excerpt', 'content-forge')}
+                        checked={generateExcerpt}
+                        onChange={setGenerateExcerpt}
+                        help={__('Auto-generate excerpt from content', 'content-forge')}
+                      />
+                    </div>
+                    <div className="cforge-flex-1">
+                      <ToggleControl
+                        label={__('Randomize Post Dates', 'content-forge')}
+                        checked={randomizeDates}
+                        onChange={setRandomizeDates}
+                        help={__('Random date within a range', 'content-forge')}
+                      />
+                    </div>
+                  </div>
                   {generateImage && (
-                    <div className="cforge-ml-6 cforge-space-y-2 cforge-mt-3">
+                    <div className="cforge-ml-6 cforge-space-y-2 cforge-mt-3 cforge-pt-3 cforge-border-t cforge-border-gray-200">
                       <p className="cforge-text-sm cforge-text-gray-600 cforge-mb-2">{__('Image Sources:', 'content-forge')}</p>
                       <div className="cforge-flex cforge-items-center">
                         <input
@@ -332,30 +366,76 @@ function AddNewView({ onCancel, onSuccess }) {
                       )}
                     </div>
                   )}
-                </div>
-                <div className="cforge-mb-4 cforge-border cforge-border-gray-200 cforge-rounded-lg cforge-p-4 cforge-bg-gray-50">
-                  <ToggleControl
-                    label={__('Generate Post Excerpt', 'content-forge')}
-                    checked={generateExcerpt}
-                    onChange={setGenerateExcerpt}
-                    help={__('Automatically generate a post excerpt from the content (55 words by default)', 'content-forge')}
-                  />
+                  {randomizeDates && (
+                    <div className="cforge-mt-3 cforge-pt-3 cforge-border-t cforge-border-gray-200">
+                      <DateRangePicker
+                        dateFrom={dateFrom}
+                        dateTo={dateTo}
+                        onDateFromChange={setDateFrom}
+                        onDateToChange={setDateTo}
+                      />
+                    </div>
+                  )}
                 </div>
               </>
             ) : tab === 'manual' ? (
               <>
-                <div className="cforge-mb-4">
-                  <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Type', 'content-forge')}</label>
-                  <select
-                    className={`cforge-input ${errorClass('post_type')}`}
-                    value={post['post_type']}
-                    onChange={e => setPost({ ...post, post_type: e.target.value })}
-                  >
-                    <option value="post">{__('Post', 'content-forge')}</option>
-                    <option value="page">{__('Page', 'content-forge')}</option>
-                  </select>
-                  {errors['post_type'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_type']}</p>}
+                <div className="cforge-flex cforge-gap-4 cforge-mb-4">
+                  <div className="cforge-flex-1">
+                    <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Type', 'content-forge')}</label>
+                    <select
+                      className={`cforge-input ${errorClass('post_type')}`}
+                      value={post['post_type']}
+                      onChange={e => setPost({ ...post, post_type: e.target.value })}
+                    >
+                      <option value="post">{__('Post', 'content-forge')}</option>
+                      <option value="page">{__('Page', 'content-forge')}</option>
+                    </select>
+                    {errors['post_type'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_type']}</p>}
+                  </div>
+                  <div className="cforge-flex-1">
+                    <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Pages/Posts Status', 'content-forge')}</label>
+                    <select
+                      className={`cforge-input ${errorClass('post_status')}`}
+                      value={post['post_status']}
+                      onChange={e => setPost({ ...post, post_status: e.target.value })}
+                    >
+                      <option value="publish">{__('Publish', 'content-forge')}</option>
+                      <option value="pending">{__('Pending', 'content-forge')}</option>
+                      <option value="draft">{__('Draft', 'content-forge')}</option>
+                      <option value="private">{__('Private', 'content-forge')}</option>
+                    </select>
+                    {errors['post_status'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_status']}</p>}
+                  </div>
+                  <div className="cforge-flex-1">
+                    <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Comment Status', 'content-forge')}</label>
+                    <select
+                      className={`cforge-input ${errorClass('comment_status')}`}
+                      value={post['comment_status']}
+                      onChange={e => setPost({ ...post, comment_status: e.target.value })}
+                    >
+                      <option value="closed">{__('Closed', 'content-forge')}</option>
+                      <option value="open">{__('Open', 'content-forge')}</option>
+                    </select>
+                    {errors['comment_status'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['comment_status']}</p>}
+                  </div>
                 </div>
+                {post.post_type === 'page' && (
+                  <div className="cforge-mb-4">
+                    <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Parent Page', 'content-forge')}</label>
+                    <select
+                      className={`cforge-input ${errorClass('post_parent')}`}
+                      value={post['post_parent']}
+                      onChange={e => setPost({ ...post, post_parent: e.target.value })}
+                    >
+                      <option value="0">{__('No Parent', 'content-forge')}</option>
+                      {pages.map((page) => (
+                        <option key={page.id} value={page.id}>{page.title.rendered}</option>
+                      ))}
+                    </select>
+                    {errors['post_parent'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_parent']}</p>}
+                  </div>
+                )}
                 <div className="cforge-mb-4">
                   <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Titles (comma separated)', 'content-forge')}</label>
                   <input
@@ -377,48 +457,24 @@ function AddNewView({ onCancel, onSuccess }) {
                   {errors['post_content'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_content']}</p>}
                   <p className="cforge-text-sm cforge-text-gray-500">{__('eg. This is the content of the page/post', 'content-forge')}</p>
                 </div>
-                <div className="cforge-mb-4">
-                  <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Pages/Posts Status', 'content-forge')}</label>
-                  <select
-                    className={`cforge-input ${errorClass('post_status')}`}
-                    value={post['post_status']}
-                    onChange={e => setPost({ ...post, post_status: e.target.value })}
-                  >
-                    <option value="publish">{__('Publish', 'content-forge')}</option>
-                    <option value="pending">{__('Pending', 'content-forge')}</option>
-                    <option value="draft">{__('Draft', 'content-forge')}</option>
-                    <option value="private">{__('Private', 'content-forge')}</option>
-                  </select>
-                  {errors['post_status'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_status']}</p>}
+                <div className="cforge-mb-4 cforge-border cforge-border-gray-200 cforge-rounded-lg cforge-p-4 cforge-bg-gray-50">
+                  <ToggleControl
+                    label={__('Randomize Post Dates', 'content-forge')}
+                    checked={randomizeDates}
+                    onChange={setRandomizeDates}
+                    help={__('Assign a random publish date within a date range to each generated post', 'content-forge')}
+                  />
+                  {randomizeDates && (
+                    <div className="cforge-mt-3">
+                      <DateRangePicker
+                        dateFrom={dateFrom}
+                        dateTo={dateTo}
+                        onDateFromChange={setDateFrom}
+                        onDateToChange={setDateTo}
+                      />
+                    </div>
+                  )}
                 </div>
-                <div className="cforge-mb-4">
-                  <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Comment Status', 'content-forge')}</label>
-                  <select
-                    className={`cforge-input ${errorClass('comment_status')}`}
-                    value={post['comment_status']}
-                    onChange={e => setPost({ ...post, comment_status: e.target.value })}
-                  >
-                    <option value="closed">{__('Closed', 'content-forge')}</option>
-                    <option value="open">{__('Open', 'content-forge')}</option>
-                  </select>
-                  {errors['comment_status'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['comment_status']}</p>}
-                </div>
-                {post.post_type === 'page' && (
-                  <div className="cforge-mb-4">
-                    <label className="cforge-block cforge-mb-1 cforge-font-medium">{__('Parent Page', 'content-forge')}</label>
-                    <select
-                      className={`cforge-input ${errorClass('post_parent')}`}
-                      value={post['post_parent']}
-                      onChange={e => setPost({ ...post, post_parent: e.target.value })}
-                    >
-                      <option value="0">{__('No Parent', 'content-forge')}</option>
-                      {pages.map((page) => (
-                        <option key={page.id} value={page.id}>{page.title.rendered}</option>
-                      ))}
-                    </select>
-                    {errors['post_parent'] && <p className="cforge-text-red-500 cforge-text-sm">{errors['post_parent']}</p>}
-                  </div>
-                )}
               </>
             ) : tab === 'ai' ? (
               <AIGenerateTab
@@ -482,10 +538,8 @@ function PagesPostsApp() {
       apiFetch.use(apiFetch.createRootURLMiddleware(window.cforge.apiUrl));
     }
 
-    apiFetch({
-      path: `posts/list?page=${page}&per_page=${perPage}&post_types=post,page`,
-      method: 'GET',
-    })
+    const path = `posts/list?page=${page}&per_page=${perPage}&post_types=post,page`;
+    apiFetch({ path, method: 'GET' })
       .then((res) => {
         if (!isMounted) return;
         setItems(res.items || []);
@@ -511,10 +565,8 @@ function PagesPostsApp() {
     setLoading(true);
     setError(null);
 
-    apiFetch({
-      path: `posts/list?page=${pageToLoad}&per_page=${perPage}&post_types=post,page`,
-      method: 'GET',
-    })
+    const refreshPath = `posts/list?page=${pageToLoad}&per_page=${perPage}&post_types=post,page`;
+    apiFetch({ path: refreshPath, method: 'GET' })
       .then((res) => {
         setItems(res.items || []);
         setTotal(res.total || 0);

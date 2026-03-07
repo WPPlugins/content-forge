@@ -114,6 +114,7 @@ class Post extends CForge_REST_Controller {
      */
     public function handle_bulk_create( $request ) {
         $params         = $request->get_json_params();
+
         $post_type      = isset( $params['post_type'] ) ? sanitize_key( $params['post_type'] ) : 'post';
         $post_status    = isset( $params['post_status'] ) ? sanitize_key( $params['post_status'] ) : 'publish';
         $comment_status = isset( $params['comment_status'] ) ? sanitize_key( $params['comment_status'] ) : 'closed';
@@ -128,6 +129,24 @@ class Post extends CForge_REST_Controller {
         }
         if ( ! in_array( $comment_status, [ 'closed', 'open' ], true ) ) {
             return new \WP_REST_Response( [ 'message' => __( 'Invalid comment status.', 'content-forge' ) ], 400 );
+        }
+
+        // Extract date range parameters
+        $date_from = isset( $params['date_from'] ) ? sanitize_text_field( $params['date_from'] ) : '';
+        $date_to   = isset( $params['date_to'] ) ? sanitize_text_field( $params['date_to'] ) : '';
+
+        // Validate date range if provided
+        if ( $date_from && $date_to ) {
+            $from_ts = strtotime( $date_from );
+            $to_ts   = strtotime( $date_to );
+
+            if ( ! $from_ts || ! $to_ts ) {
+                return new \WP_REST_Response( [ 'message' => __( 'Invalid date format.', 'content-forge' ) ], 400 );
+            }
+
+            if ( $from_ts > $to_ts ) {
+                return new \WP_REST_Response( [ 'message' => __( '"From" date must be before "To" date.', 'content-forge' ) ], 400 );
+            }
         }
 
         // Extract AI generation parameters
@@ -166,6 +185,10 @@ class Post extends CForge_REST_Controller {
             if ( 'product' === $post_type && ! empty( $params['product_options'] ) && is_array( $params['product_options'] ) ) {
                 $ai_args['product_options'] = $params['product_options'];
             }
+            if ( $date_from && $date_to ) {
+                $ai_args['date_from'] = $date_from;
+                $ai_args['date_to']   = $date_to;
+            }
 
             // Schedule AI generation
             $result = $this->scheduled_generator->schedule_generation( $ai_args );
@@ -187,8 +210,15 @@ class Post extends CForge_REST_Controller {
         $generate_image   = isset( $params['generate_image'] ) && $params['generate_image'];
         $image_sources    = isset( $params['image_sources'] ) && is_array( $params['image_sources'] ) ? array_map( 'sanitize_text_field', $params['image_sources'] ) : [];
         $generate_excerpt = isset( $params['generate_excerpt'] ) ? (bool) $params['generate_excerpt'] : true;
-        $created          = [];
-        $generator        = new GeneratorPost( get_current_user_id() );
+        $date_range_args  = [];
+        if ( $date_from && $date_to ) {
+            $date_range_args = [
+                'date_from' => $date_from,
+                'date_to'   => $date_to,
+            ];
+        }
+        $created   = [];
+        $generator = new GeneratorPost( get_current_user_id() );
 
         // Manual mode: expects post_titles (array) and post_contents (array)
         if ( isset( $params['post_titles'] ) && is_array( $params['post_titles'] ) ) {
@@ -219,6 +249,7 @@ class Post extends CForge_REST_Controller {
                 }
                 // Add excerpt generation parameter
                 $args['generate_excerpt'] = $generate_excerpt;
+                $args                     = array_merge( $args, $date_range_args );
                 $ids                      = $generator->generate( 1, $args );
                 if ( empty( $ids ) ) {
                     return new \WP_REST_Response(
@@ -231,55 +262,138 @@ class Post extends CForge_REST_Controller {
         } else {
             // Auto mode: expects post_number (int)
             $post_number = isset( $params['post_number'] ) ? intval( $params['post_number'] ) : 1;
-            if ( $post_number < 1 ) {
+
+            $docs_options         = isset( $params['docs_options'] ) && is_array( $params['docs_options'] ) ? $params['docs_options'] : [];
+            $generation_mode      = isset( $docs_options['generation_mode'] ) ? sanitize_key( $docs_options['generation_mode'] ) : 'random';
+            $is_hierarchical_docs = ( 'docs' === $post_type );
+
+            // For docs in random mode, generate realistic amounts automatically
+            if ( $is_hierarchical_docs && 'random' === $generation_mode ) {
+                $post_number = 0; // Will be set based on generated hierarchy
+                $level_counts = $this->generate_realistic_docs_counts();
+            } elseif ( $is_hierarchical_docs && 'manual' === $generation_mode ) {
+                // Manual mode: validate and use provided level_counts
+                if ( isset( $docs_options['level_counts'] ) && is_array( $docs_options['level_counts'] ) ) {
+                    $level_counts = array_map( 'intval', $docs_options['level_counts'] );
+                    // Ensure exactly 5 levels
+                    while ( count( $level_counts ) < 5 ) {
+                        $level_counts[] = 0;
+                    }
+                    $level_counts = array_slice( $level_counts, 0, 5 );
+                    $post_number = array_sum( $level_counts );
+                } else {
+                    return new \WP_REST_Response(
+                        [ 'message' => __( 'Level counts required for manual mode.', 'content-forge' ) ],
+                        400
+                    );
+                }
+            } elseif ( $post_number < 1 ) {
                 return new \WP_REST_Response(
                     [ 'message' => __( 'Number of posts/pages must be at least 1.', 'content-forge' ) ],
                     400
                 );
             }
 
-            $docs_options         = isset( $params['docs_options'] ) && is_array( $params['docs_options'] ) ? $params['docs_options'] : [];
-            $docs_levels          = isset( $docs_options['levels'] ) ? max( 1, min( 5, intval( $docs_options['levels'] ) ) ) : 1;
-            $is_hierarchical_docs = ( 'docs' === $post_type && $docs_levels > 1 );
-
-            if ( $is_hierarchical_docs ) {
-                $level_counts = $this->resolve_docs_level_counts( $post_number, $docs_levels, $docs_options );
-                if ( is_wp_error( $level_counts ) ) {
+            if ( $is_hierarchical_docs && ! empty( $level_counts ) ) {
+                // Filter out empty levels for generation
+                $active_levels = array_filter( $level_counts, fn( $c ) => $c > 0 );
+                if ( empty( $active_levels ) ) {
                     return new \WP_REST_Response(
-                        [ 'message' => $level_counts->get_error_message() ],
+                        [ 'message' => __( 'No items to generate. All level counts are zero.', 'content-forge' ) ],
                         400
                     );
                 }
-                $parent_ids = [];
-                foreach ( $level_counts as $level => $count ) {
-                    $parent_for_level = ( 0 === $level ) ? 0 : $parent_ids;
-                    for ( $i = 0; $i < $count; $i++ ) {
-                        $args = [
-                            'post_type'        => $post_type,
-                            'post_status'      => $post_status,
-                            'comment_status'   => $comment_status,
-                            'post_parent'      => ( 0 === $level ) ? 0 : $parent_for_level[ $i % count( $parent_for_level ) ],
-                            'generate_excerpt' => $generate_excerpt,
-                        ];
-                        if ( $generate_image ) {
-                            $args['generate_image'] = true;
-                            if ( ! empty( $image_sources ) ) {
-                                $args['image_sources'] = $image_sources;
+
+                // WeDocs 5-level hierarchy generation
+                // Level 0: Documentation (root, parent=0)
+                // Level 1: Sections (count is PER documentation)
+                // Level 2: Articles (count is PER section)
+                // Level 3: Nested Articles (count is PER article)
+                // Level 4: Deeper Nesting (count is PER nested article)
+
+                $prev_parents  = [];  // Parents from previous level
+
+                foreach ( $level_counts as $level => $per_parent_count ) {
+                    if ( $per_parent_count < 1 ) {
+                        continue; // Skip empty levels
+                    }
+
+                    $current_parents = [];
+
+                    // Level 0: Create $per_parent_count docs with no parent
+                    // Level 1+: Create $per_parent_count children FOR EACH parent
+                    if ( 0 === $level ) {
+                        // Root level - create items with no parent
+                        for ( $i = 0; $i < $per_parent_count; $i++ ) {
+                            $args = array_merge(
+                                [
+                                    'post_type'        => $post_type,
+                                    'post_status'      => $post_status,
+                                    'comment_status'   => $comment_status,
+                                    'post_parent'      => 0,
+                                    'generate_excerpt' => $generate_excerpt,
+                                ],
+                                $date_range_args
+                            );
+                            if ( $generate_image ) {
+                                $args['generate_image'] = true;
+                                if ( ! empty( $image_sources ) ) {
+                                    $args['image_sources'] = $image_sources;
+                                }
+                            }
+
+                            $ids = $generator->generate( 1, $args );
+                            if ( empty( $ids ) ) {
+                                return new \WP_REST_Response(
+                                    [ 'message' => __( 'Failed to generate docs.', 'content-forge' ) ],
+                                    500
+                                );
+                            }
+
+                            $created[]         = $ids[0];
+                            $current_parents[] = $ids[0];
+                        }
+                    } else {
+                        // Child levels - create $per_parent_count items FOR EACH parent
+                        if ( empty( $prev_parents ) ) {
+                            continue; // No parents available
+                        }
+
+                        foreach ( $prev_parents as $parent_id ) {
+                            for ( $i = 0; $i < $per_parent_count; $i++ ) {
+                                $args = array_merge(
+                                    [
+                                        'post_type'        => $post_type,
+                                        'post_status'      => $post_status,
+                                        'comment_status'   => $comment_status,
+                                        'post_parent'      => $parent_id,
+                                        'generate_excerpt' => $generate_excerpt,
+                                    ],
+                                    $date_range_args
+                                );
+                                if ( $generate_image ) {
+                                    $args['generate_image'] = true;
+                                    if ( ! empty( $image_sources ) ) {
+                                        $args['image_sources'] = $image_sources;
+                                    }
+                                }
+
+                                $ids = $generator->generate( 1, $args );
+                                if ( empty( $ids ) ) {
+                                    return new \WP_REST_Response(
+                                        [ 'message' => __( 'Failed to generate docs.', 'content-forge' ) ],
+                                        500
+                                    );
+                                }
+
+                                $created[]         = $ids[0];
+                                $current_parents[] = $ids[0];
                             }
                         }
-                        $ids = $generator->generate( 1, $args );
-                        if ( empty( $ids ) ) {
-                            return new \WP_REST_Response(
-                                [ 'message' => __( 'Failed to generate docs.', 'content-forge' ) ],
-                                500
-                            );
-                        }
-                        $created[]    = $ids[0];
-                        $parent_ids[] = $ids[0];
                     }
-                    if ( 0 !== $level ) {
-                        $parent_ids = array_slice( $parent_ids, -$count );
-                    }
+
+                    // Current level's parents become the source for next level
+                    $prev_parents = $current_parents;
                 }
             } else {
                 $args = [
@@ -298,6 +412,7 @@ class Post extends CForge_REST_Controller {
                     }
                 }
                 $args['generate_excerpt'] = $generate_excerpt;
+                $args                     = array_merge( $args, $date_range_args );
                 $ids                      = $generator->generate( $post_number, $args );
                 if ( empty( $ids ) ) {
                     return new \WP_REST_Response(
@@ -361,6 +476,34 @@ class Post extends CForge_REST_Controller {
     }
 
     /**
+     * Generate realistic WeDocs hierarchy counts for random mode.
+     * Creates a natural-looking hierarchy: ~3-5 docs, ~2-4 sections each, ~5-15 articles, some nested.
+     *
+     * @since 1.0.0
+     *
+     * @return array<int,int> Array of 5 counts: [docs, sections, articles, nested, deeper]
+     */
+    private function generate_realistic_docs_counts() {
+        // 3-5 documentation roots
+        $docs_count = rand( 3, 5 );
+
+        // 2-4 sections per doc
+        $sections_count = $docs_count * rand( 2, 4 );
+
+        // Articles distributed somewhat randomly across sections
+        // Total articles: roughly 15-30
+        $articles_count = rand( 15, 30 );
+
+        // Some nested articles (10-30% of articles)
+        $nested_count = rand( (int) ( $articles_count * 0.1 ), (int) ( $articles_count * 0.3 ) );
+
+        // Deeper nesting (optional, 0-10)
+        $deeper_count = rand( 0, 10 );
+
+        return [ $docs_count, $sections_count, $articles_count, $nested_count, $deeper_count ];
+    }
+
+    /**
      * Handle paginated list of posts/pages
      *
      * Retrieves a paginated list of tracked posts and pages from the custom database table.
@@ -390,7 +533,8 @@ class Post extends CForge_REST_Controller {
         if ( is_wp_error( $formatted_items ) ) {
             return $formatted_items;
         }
-        return $this->prepare_list_response( $total_count, $formatted_items );
+        $response = $this->prepare_list_response( $total_count, $formatted_items );
+        return $response;
     }
 
     /**
@@ -416,12 +560,13 @@ class Post extends CForge_REST_Controller {
         $offset = ( $page - 1 ) * $per_page;
 
         $allowed             = \cforge_get_allowed_post_types();
+        $list_allowed        = array_values( array_unique( array_merge( [ 'post', 'page' ], $allowed ) ) );
         $post_types_str      = is_string( $request->get_param( 'post_types' ) ) ? $request->get_param( 'post_types' ) : '';
         $exclude_str         = is_string( $request->get_param( 'exclude_post_types' ) ) ? $request->get_param( 'exclude_post_types' ) : '';
         $include_list        = array_filter( array_map( 'sanitize_key', explode( ',', $post_types_str ) ) );
         $exclude_list        = array_filter( array_map( 'sanitize_key', explode( ',', $exclude_str ) ) );
-        $include_list        = array_values( array_intersect( $include_list, $allowed ) );
-        $exclude_list        = array_values( array_intersect( $exclude_list, $allowed ) );
+        $include_list        = array_values( array_intersect( $include_list, $list_allowed ) );
+        $exclude_list        = array_values( array_intersect( $exclude_list, $list_allowed ) );
         $base                = ! empty( $include_list ) ? $include_list : $allowed;
         $post_types_resolved = array_values( array_diff( $base, $exclude_list ) );
 
@@ -464,7 +609,7 @@ class Post extends CForge_REST_Controller {
         $table_name          = $wpdb->prefix . CFORGE_DBNAME;
         $posts_table         = $wpdb->posts;
         $placeholders        = implode( ',', array_fill( 0, count( $data_types ), '%s' ) );
-        $statuses            = [ 'publish', 'pending', 'draft', 'private' ];
+        $statuses            = [ 'publish', 'pending', 'draft', 'private', 'future' ];
         $status_placeholders = implode( ',', array_fill( 0, count( $statuses ), '%s' ) );
         $query_params        = array_merge( $data_types, $statuses, $data_types );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
@@ -505,7 +650,7 @@ class Post extends CForge_REST_Controller {
         $table_name          = $wpdb->prefix . CFORGE_DBNAME;
         $posts_table         = $wpdb->posts;
         $placeholders        = implode( ',', array_fill( 0, count( $data_types ), '%s' ) );
-        $statuses            = [ 'publish', 'pending', 'draft', 'private' ];
+        $statuses            = [ 'publish', 'pending', 'draft', 'private', 'future' ];
         $status_placeholders = implode( ',', array_fill( 0, count( $statuses ), '%s' ) );
         $query_params        = array_merge(
             $data_types,
@@ -559,7 +704,7 @@ class Post extends CForge_REST_Controller {
                 'post__in'    => $post_ids,
                 'orderby'     => 'post__in',
                 'numberposts' => count( $post_ids ),
-                'post_status' => [ 'publish', 'pending', 'draft', 'private' ],
+                'post_status' => [ 'publish', 'pending', 'draft', 'private', 'future' ],
                 'post_type'   => $post_types,
             ]
         );
