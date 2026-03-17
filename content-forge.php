@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Content Forge
  * Description: Generate fake/dummy posts, pages, users, comments for development/testing.
- * Version: 1.4.1
+ * Version: 1.4.2
  * Author: Sapayth H.
  * Author URI: https://sapayth.com
  * Text Domain: content-forge
@@ -31,7 +31,7 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 }
 
 final class ContentForge {
-    const VERSION = '1.4.1';
+    const VERSION = '1.4.2';
 
     /**
      * Class constructor.
@@ -58,7 +58,7 @@ final class ContentForge {
         $this->define( 'CFORGE_INCLUDES_PATH', CFORGE_PATH . 'includes/' );
         $this->define( 'CFORGE_TEXT_DOMAIN', 'content-forge' );
         $this->define( 'CFORGE_DBNAME', 'cforge' );
-        $this->define( 'CFORGE_TELEMETRY_TOKEN', '10d0e4b3-f4dc-4022-93e9-a9ddca2fc1ef' );
+        $this->define( 'CFORGE_TELEMETRY_TOKEN', 'ef0a5661-7381-4b13-83b1-3e232cb40fb2' );
     }
 
     /**

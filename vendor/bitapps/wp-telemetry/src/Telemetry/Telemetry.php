@@ -60,6 +60,7 @@ class Telemetry
                 'redirection' => 5,
                 'httpversion' => '1.0',
                 'blocking'    => $blocking,
+                'sslverify'   => false,
                 'headers'     => $headers,
                 'body'        => $body,
                 'cookies'     => [],

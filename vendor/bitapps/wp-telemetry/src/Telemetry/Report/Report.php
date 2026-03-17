@@ -165,7 +165,7 @@ class Report
     {
         $trackingAllowed = $this->isTrackingAllowed();
         $sendedWithinWeek = $this->isSendedWithinWeek();
-        
+
         if (!$trackingAllowed || $sendedWithinWeek) {
             return;
         }
