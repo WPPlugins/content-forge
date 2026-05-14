@@ -3,7 +3,7 @@
         'name' => 'sapayth/content-forge',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '965697125629725c03cc0d36b7f302e8c2575daa',
+        'reference' => '8fba20869adc8f3762e0e2bbf744f2e1208566bb',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'sapayth/content-forge' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '965697125629725c03cc0d36b7f302e8c2575daa',
+            'reference' => '8fba20869adc8f3762e0e2bbf744f2e1208566bb',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
