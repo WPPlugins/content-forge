@@ -50,9 +50,7 @@ class Telemetry
             'Content-Type' => 'application/json',
         ];
 
-        $body = wp_json_encode(array_merge($data, ['wp_telemetry' => self::$version]));
-
-        $response = wp_remote_post(
+        return wp_remote_post(
             $apiUrl,
             [
                 'method'      => 'POST',
@@ -60,13 +58,10 @@ class Telemetry
                 'redirection' => 5,
                 'httpversion' => '1.0',
                 'blocking'    => $blocking,
-                'sslverify'   => false,
                 'headers'     => $headers,
-                'body'        => $body,
+                'body'        => wp_json_encode(array_merge($data, ['wp_telemetry' => self::$version])),
                 'cookies'     => [],
             ]
         );
-
-        return $response;
     }
 }

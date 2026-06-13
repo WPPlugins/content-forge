@@ -7,22 +7,22 @@ namespace Composer\Autoload;
 class ComposerStaticInitbf03f7898ba1d1d082cbb8803c61a7b6
 {
     public static $prefixLengthsPsr4 = array (
-        'C' => 
+        'C' =>
         array (
             'ContentForge\\' => 13,
         ),
-        'B' => 
+        'B' =>
         array (
             'BitApps\\WPTelemetry\\' => 20,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'ContentForge\\' => 
+        'ContentForge\\' =>
         array (
             0 => __DIR__ . '/../..' . '/includes',
         ),
-        'BitApps\\WPTelemetry\\' => 
+        'BitApps\\WPTelemetry\\' =>
         array (
             0 => __DIR__ . '/..' . '/bitapps/wp-telemetry/src',
         ),
@@ -85,7 +85,9 @@ class ComposerStaticInitbf03f7898ba1d1d082cbb8803c61a7b6
         'ContentForge\\Generator\\Post' => __DIR__ . '/../..' . '/includes/Generator/Post.php',
         'ContentForge\\Generator\\Providers\\AI_Provider_Anthropic' => __DIR__ . '/../..' . '/includes/Generator/Providers/AI_Provider_Anthropic.php',
         'ContentForge\\Generator\\Providers\\AI_Provider_Base' => __DIR__ . '/../..' . '/includes/Generator/Providers/AI_Provider_Base.php',
+        'ContentForge\\Generator\\Providers\\AI_Provider_DeepSeek' => __DIR__ . '/../..' . '/includes/Generator/Providers/AI_Provider_DeepSeek.php',
         'ContentForge\\Generator\\Providers\\AI_Provider_Google' => __DIR__ . '/../..' . '/includes/Generator/Providers/AI_Provider_Google.php',
+        'ContentForge\\Generator\\Providers\\AI_Provider_Mistral' => __DIR__ . '/../..' . '/includes/Generator/Providers/AI_Provider_Mistral.php',
         'ContentForge\\Generator\\Providers\\AI_Provider_OpenAI' => __DIR__ . '/../..' . '/includes/Generator/Providers/AI_Provider_OpenAI.php',
         'ContentForge\\Generator\\Taxonomy' => __DIR__ . '/../..' . '/includes/Generator/Taxonomy.php',
         'ContentForge\\Generator\\User' => __DIR__ . '/../..' . '/includes/Generator/User.php',
@@ -98,6 +100,7 @@ class ComposerStaticInitbf03f7898ba1d1d082cbb8803c61a7b6
         'ContentForge\\Integration\\WooCommerce_Product' => __DIR__ . '/../..' . '/includes/Integration/WooCommerce_Product.php',
         'ContentForge\\Integration\\WooCommerce_Product_Content' => __DIR__ . '/../..' . '/includes/Integration/WooCommerce_Product_Content.php',
         'ContentForge\\Loader' => __DIR__ . '/../..' . '/includes/Loader.php',
+        'ContentForge\\Review_Notice' => __DIR__ . '/../..' . '/includes/Review_Notice.php',
         'ContentForge\\Settings\\AI_Settings_Manager' => __DIR__ . '/../..' . '/includes/Settings/AI_Settings_Manager.php',
         'ContentForge\\Telemetry_Manager' => __DIR__ . '/../..' . '/includes/Telemetry_Manager.php',
         'ContentForge\\Traits\\ContainerTrait' => __DIR__ . '/../..' . '/includes/Traits/ContainerTrait.php',

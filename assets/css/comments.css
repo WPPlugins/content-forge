@@ -666,6 +666,9 @@ video {
 .cforge-max-h-40 {
   max-height: 10rem;
 }
+.cforge-min-h-\[8rem\] {
+  min-height: 8rem;
+}
 .cforge-min-h-screen {
   min-height: 100vh;
 }
@@ -707,6 +710,9 @@ video {
 }
 .cforge-flex-shrink-0 {
   flex-shrink: 0;
+}
+.cforge-cursor-not-allowed {
+  cursor: not-allowed;
 }
 .cforge-cursor-pointer {
   cursor: pointer;
@@ -1199,6 +1205,9 @@ video {
 }
 .cforge-underline {
   text-decoration-line: underline;
+}
+.cforge-opacity-50 {
+  opacity: 0.5;
 }
 .cforge-opacity-80 {
   opacity: 0.8;
