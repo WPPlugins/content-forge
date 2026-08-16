@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'sapayth/content-forge',
-        'pretty_version' => 'v1.6.0',
-        'version' => '1.6.0.0',
-        'reference' => 'eddd36460eb51d325c77e53430b10e04ad304a10',
+        'pretty_version' => 'v1.7.0',
+        'version' => '1.7.0.0',
+        'reference' => '78ef86b4f84e95f6115e1a79c0862e8b56c27217',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'sapayth/content-forge' => array(
-            'pretty_version' => 'v1.6.0',
-            'version' => '1.6.0.0',
-            'reference' => 'eddd36460eb51d325c77e53430b10e04ad304a10',
+            'pretty_version' => 'v1.7.0',
+            'version' => '1.7.0.0',
+            'reference' => '78ef86b4f84e95f6115e1a79c0862e8b56c27217',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
