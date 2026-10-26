@@ -76,6 +76,8 @@ class ComposerStaticInitbf03f7898ba1d1d082cbb8803c61a7b6
         'ContentForge\\Autopilot\\Topic\\Strategies\\List_Random' => __DIR__ . '/../..' . '/includes/Autopilot/Topic/Strategies/List_Random.php',
         'ContentForge\\Autopilot\\Topic\\Strategies\\Queue' => __DIR__ . '/../..' . '/includes/Autopilot/Topic/Strategies/Queue.php',
         'ContentForge\\Autopilot\\Topic\\Topic_Resolver' => __DIR__ . '/../..' . '/includes/Autopilot/Topic/Topic_Resolver.php',
+        'ContentForge\\CLI\\Command' => __DIR__ . '/../..' . '/includes/CLI/Command.php',
+        'ContentForge\\CLI\\Generate_Command' => __DIR__ . '/../..' . '/includes/CLI/Generate_Command.php',
         'ContentForge\\Cleanup' => __DIR__ . '/../..' . '/includes/Cleanup.php',
         'ContentForge\\Content\\Content_Type_Data' => __DIR__ . '/../..' . '/includes/Content/Content_Type_Data.php',
         'ContentForge\\Deactivator' => __DIR__ . '/../..' . '/includes/Deactivator.php',

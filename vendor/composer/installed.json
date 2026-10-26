@@ -2,17 +2,17 @@
     "packages": [
         {
             "name": "bitapps/wp-telemetry",
-            "version": "v0.0.9",
-            "version_normalized": "0.0.9.0",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/Bit-Apps-Pro/wp-telemetry.git",
-                "reference": "6d9f5577396fe5e0ee96a7c9f05838d9f47e8721"
+                "url": "https://github.com/bit-apps-pro/wp-telemetry.git",
+                "reference": "50949e62059f04a8fac326280d25dd4f8c06e7c0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Bit-Apps-Pro/wp-telemetry/zipball/6d9f5577396fe5e0ee96a7c9f05838d9f47e8721",
-                "reference": "6d9f5577396fe5e0ee96a7c9f05838d9f47e8721",
+                "url": "https://api.github.com/repos/bit-apps-pro/wp-telemetry/zipball/50949e62059f04a8fac326280d25dd4f8c06e7c0",
+                "reference": "50949e62059f04a8fac326280d25dd4f8c06e7c0",
                 "shasum": ""
             },
             "require": {
@@ -24,7 +24,7 @@
                 "phpcompatibility/php-compatibility": "*",
                 "squizlabs/php_codesniffer": "*"
             },
-            "time": "2024-10-09T10:08:11+00:00",
+            "time": "2026-09-14T08:49:38+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {

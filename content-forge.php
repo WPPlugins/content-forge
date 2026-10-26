@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Content Forge
  * Description: Generate fake/dummy posts, pages, users, comments for development/testing.
- * Version: 1.7.0
+ * Version: 1.8.0
  * Author: Sapayth H.
  * Author URI: https://sapayth.com
  * Text Domain: content-forge
@@ -31,7 +31,7 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 }
 
 final class ContentForge {
-    const VERSION = '1.7.0';
+    const VERSION = '1.8.0';
 
     /**
      * Class constructor.
@@ -44,6 +44,24 @@ final class ContentForge {
         add_action( 'init', [ $loader, 'load' ] );
         // load the general functions
         require_once CFORGE_INCLUDES_PATH . 'functions/general.php';
+
+        if ( defined( 'WP_CLI' ) && WP_CLI ) {
+            $this->register_cli_commands();
+        }
+    }
+
+    /**
+     * Register the `wp cforge` commands, with `wp content-forge` as an alias.
+     *
+     * @since 1.8.0
+     *
+     * @return void
+     */
+    private function register_cli_commands() {
+        foreach ( [ 'cforge', 'content-forge' ] as $name ) {
+            \WP_CLI::add_command( $name, 'ContentForge\\CLI\\Command' );
+            \WP_CLI::add_command( $name . ' generate', 'ContentForge\\CLI\\Generate_Command' );
+        }
     }
 
     /**
@@ -60,7 +78,7 @@ final class ContentForge {
         $this->define( 'CFORGE_DBNAME', 'cforge' );
         $this->define( 'CFORGE_TELEMETRY_TOKEN', '08e72000-a2d4-4316-85c0-d05f11d7725e' );
         $this->define( 'CFORGE_FEATURE_REQUEST_URL', 'https://content-forge.canny.io/feature-requests' );
-        $this->define( 'CFORGE_REVIEW_URL', 'https://wordpress.org/support/plugin/content-forge/reviews/?filter=5#new-post' );
+        $this->define( 'CFORGE_REVIEW_URL', 'https://wordpress.org/support/plugin/content-forge/reviews/#new-post' );
     }
 
     /**

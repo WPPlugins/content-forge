@@ -105,7 +105,7 @@
   --tw-contain-paint:  ;
   --tw-contain-style:  ;
 }/*
-! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
+! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com
 *//*
 1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
 2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
@@ -499,7 +499,7 @@ video {
 [hidden]:where(:not([hidden="until-found"])) {
   display: none;
 }
-.cforge-input {
+  .cforge-input {
   width: 100%;
   max-width: 100% !important;
   -webkit-appearance: none;
@@ -521,13 +521,13 @@ video {
   outline-offset: -1px;
   outline-color: #d1d5db;
 }
-.cforge-input:focus {
+  .cforge-input:focus {
   outline-style: solid;
   outline-width: 2px;
   outline-offset: -2px;
   outline-color: #557E36;
 }
-@media (min-width: 640px) {
+  @media (min-width: 640px) {
 
   .cforge-input {
     font-size: 0.875rem;

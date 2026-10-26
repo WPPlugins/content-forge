@@ -2,9 +2,9 @@
 Contributors: sapayth
 Tags: ai content generator, autopilot, scheduled posts, dummy content, testing
 Requires at least: 5.6
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,7 +71,9 @@ No. Content Forge has two independent modes. The traditional generator creates d
 
 = Is the generated content safe for production sites? =
 
-Content Forge is designed for development and testing purposes only. While the generated content is safe, it's recommended to use this plugin only on development, staging, or testing environments.
+It depends on the mode. Run the traditional generator, with its bulk dummy posts, pages, users, comments and taxonomies, on development, staging or demo sites only, never on a live site. Use the bulk deletion options to remove it all when you're done testing.
+
+Autopilot and AI generation can run on a live site. Autopilot saves every post as a draft by default, and comes with daily post caps, auto-pause on failure and a duplicate guard, so nothing goes live unless you opt in.
 
 = Can I customize the type of content generated? =
 
@@ -117,13 +119,28 @@ Yes. Run one per category, niche, or author — they operate independently.
 
 == Screenshots ==
 
-1. Main dashboard showing generation options
-2. Post generation interface with customization options
-3. Optional AI-powered content generation using OpenAI, Anthropic, and Google
-4. User generation settings
-5. Bulk content management tools
+1. Dashboard: what you have generated, and one-click cleanup
+2. Every generated post in one list, with edit and view links
+3. Generate posts and pages, with or without AI
+4. Generate WooCommerce products and other custom post types
+5. Generate users with any role
+6. Generate comments and reply threads
+7. Autopilot: schedule AI posts
 
 == Changelog ==
+
+= 1.8.0 27-10-2026 =
+* New - WP-CLI commands to generate, list and delete content
+* New - Featured images for generated products
+* Fix - Deleting generated posts now also deletes their featured images
+* Fix - Product sale prices no longer skipped when ranges overlap
+* Fix - Autopilot tone and length settings now apply
+* Fix - Autopilot theme topics stay on theme
+* Fix - Autopilot "Run now" works on draft and paused Autopilots
+* Fix - Google AI works with new API keys
+* Fix - AI models with a dot in the name can be saved
+* Fix - List dates show the correct 12-hour time
+* Enhancement - Tested up to WordPress 7.1
 
 = 1.7.0 17-08-2026 =
 * New - Taxonomy assignment — generated posts, pages, CPTs and products can finally land in real categories and tags, so your archive templates have something to render
@@ -177,6 +194,14 @@ New - Autopilot — set it once, and your posts generate themselves on schedule
 * New - Added featured image generation with placeholder support
 * New - Added post excerpt generation
 * Enhancement – Content formatting for both Block and Classic editors
+
+== Upgrade Notice ==
+
+= 1.8.0 =
+Adds WP-CLI commands and product featured images, and fixes several Autopilot and Google AI issues.
+
+= 1.7.0 =
+Adds taxonomy assignment for generated content, AI featured images for Autopilot, a Dashboard page, and Edit and View links on every generated item.
 
 == Privacy Policy ==
 

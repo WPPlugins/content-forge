@@ -53,6 +53,8 @@ return array(
     'ContentForge\\Autopilot\\Topic\\Strategies\\List_Random' => $baseDir . '/includes/Autopilot/Topic/Strategies/List_Random.php',
     'ContentForge\\Autopilot\\Topic\\Strategies\\Queue' => $baseDir . '/includes/Autopilot/Topic/Strategies/Queue.php',
     'ContentForge\\Autopilot\\Topic\\Topic_Resolver' => $baseDir . '/includes/Autopilot/Topic/Topic_Resolver.php',
+    'ContentForge\\CLI\\Command' => $baseDir . '/includes/CLI/Command.php',
+    'ContentForge\\CLI\\Generate_Command' => $baseDir . '/includes/CLI/Generate_Command.php',
     'ContentForge\\Cleanup' => $baseDir . '/includes/Cleanup.php',
     'ContentForge\\Content\\Content_Type_Data' => $baseDir . '/includes/Content/Content_Type_Data.php',
     'ContentForge\\Deactivator' => $baseDir . '/includes/Deactivator.php',
