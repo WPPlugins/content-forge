@@ -95,6 +95,7 @@ class ComposerStaticInitbf03f7898ba1d1d082cbb8803c61a7b6
         'ContentForge\\Generator\\Providers\\AI_Provider_OpenAI' => __DIR__ . '/../..' . '/includes/Generator/Providers/AI_Provider_OpenAI.php',
         'ContentForge\\Generator\\Taxonomy' => __DIR__ . '/../..' . '/includes/Generator/Taxonomy.php',
         'ContentForge\\Generator\\User' => __DIR__ . '/../..' . '/includes/Generator/User.php',
+        'ContentForge\\Help_Videos' => __DIR__ . '/../..' . '/includes/Help_Videos.php',
         'ContentForge\\Integration\\EDD_Download' => __DIR__ . '/../..' . '/includes/Integration/EDD_Download.php',
         'ContentForge\\Integration\\EDD_Download_Content' => __DIR__ . '/../..' . '/includes/Integration/EDD_Download_Content.php',
         'ContentForge\\Integration\\TEC_Event' => __DIR__ . '/../..' . '/includes/Integration/TEC_Event.php',

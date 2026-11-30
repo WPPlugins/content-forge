@@ -72,6 +72,7 @@ return array(
     'ContentForge\\Generator\\Providers\\AI_Provider_OpenAI' => $baseDir . '/includes/Generator/Providers/AI_Provider_OpenAI.php',
     'ContentForge\\Generator\\Taxonomy' => $baseDir . '/includes/Generator/Taxonomy.php',
     'ContentForge\\Generator\\User' => $baseDir . '/includes/Generator/User.php',
+    'ContentForge\\Help_Videos' => $baseDir . '/includes/Help_Videos.php',
     'ContentForge\\Integration\\EDD_Download' => $baseDir . '/includes/Integration/EDD_Download.php',
     'ContentForge\\Integration\\EDD_Download_Content' => $baseDir . '/includes/Integration/EDD_Download_Content.php',
     'ContentForge\\Integration\\TEC_Event' => $baseDir . '/includes/Integration/TEC_Event.php',
